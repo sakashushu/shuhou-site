@@ -83,6 +83,8 @@
       .bg-fixed {
         position: fixed;
         inset: 0;
+        transform: translateZ(0);
+        will-change: transform;
         z-index: 0;
         background-image: linear-gradient(rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.20)), url("assets/bg-aerial-clear.webp");
         background-size: cover;
@@ -243,7 +245,7 @@
         z-index: 0;
         border-radius: 50%;
         background: radial-gradient(circle at center, rgba(210, 216, 207, 0.7) 52%, rgba(210, 216, 207, 0.56) 68%, rgba(210, 216, 207, 0.26) 84%, rgba(210, 216, 207, 0) 100%);
-        filter: blur(16px);
+        filter: blur(10px);
         pointer-events: none;
       }
       .hero-art img {
