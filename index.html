@@ -182,9 +182,9 @@
       main { max-width: 1020px; margin: 0 auto; padding: 0 18px 40px; }
       .page { display: none; }
       .page.active { display: block; animation: fadein 0.35s ease; }
-      html.init-input #page-home, html.init-inputters #page-home { display: none; }
-      html.init-input #page-input { display: block; }
-      html.init-inputters #page-inputters { display: block; }
+      html.init-load.init-input #page-home, html.init-load.init-inputters #page-home { display: none; }
+      html.init-load.init-input #page-input { display: block; }
+      html.init-load.init-inputters #page-inputters { display: block; }
       html.init-load .page.active { animation: none; }
       @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) {
