@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>シュウの放すラジオ 公式サイト</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      /* たぬき油性マジック：たぬきフォント公式配布（https://tanukifont.com/）の
+         TanukiMagic を、利用条件（Webサイトへの埋め込みは個人・商用とも無料）に基づき、
+         見出し等で使う文字だけにサブセット化して同梱。本文には使わず、顔になる部分だけに使う。 */
+      @font-face {
+        font-family: "TanukiMagic";
+        src: url("assets/tanuki-magic.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      :root {
+        --font-hand: "TanukiMagic", "Noto Sans JP", sans-serif;
+        --bg: #f1f1f1;
+        --bg-soft: #e7e7e7;
+        --surface: #ffffff;
+        --surface-2: #eeeeee;
+        --ink: #1c1c1c;
+        --ink-soft: #5c5c5c;
+        --green: #4e7a38;
+        --green-deep: #33512a;
+        --green-soft: #dfe8d2;
+        --green-mist: #eef2e6;
+        --bark: #444444;
+        --line: #cfcfcf;
+        --frame: #141414;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        --radius: 0px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1b1b1b;
+          --bg-soft: #242424;
+          --surface: #262626;
+          --surface-2: #2e2e2e;
+          --ink: #ececec;
+          --ink-soft: #b5b5b5;
+          --green: #a5c98a;
+          --green-deep: #c4e0ab;
+          --green-soft: #39482c;
+          --green-mist: #2c3324;
+          --bark: #cccccc;
+          --line: #454545;
+          --frame: #0d0d0d;
+          --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        overflow-x: clip;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+        font-weight: 400;
+        line-height: 1.8;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: var(--green-deep); }
+      img { max-width: 100%; display: block; }
+
+      /* ---------- 全ページ共通の固定背景 ----------
+         ヒーローと同じ俯瞰の森・川・滝の絵を、画面に固定した最背面レイヤーとして
+         3ページ共通で敷く。中身だけがその上をスクロールする。
+         background-attachment: fixed はモバイルで効かないため使わず、
+         position: fixed の全面レイヤーで実現する。
+         カード類は従来どおり白の不透明のままなので、背景は余白や隙間から見える。
+         写真の上には白20%のオーバーレイを重ね、森・川・滝がクッキリ見える
+         程度に留める（可読性は、見出し＋説明文の背後に敷く半透明パネルが担う）。
+         ダークモードでは文字色が反転するため、暗いオーバーレイで淡くする。 */
+      .bg-fixed {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.20)), url("assets/bg-aerial-clear.webp");
+        background-size: cover;
+        background-position: center;
+        pointer-events: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .bg-fixed {
+          background-image: linear-gradient(rgba(18, 20, 16, 0.45), rgba(18, 20, 16, 0.45)), url("assets/bg-aerial-clear.webp");
+        }
+      }
+      .site-nav, main, footer { position: relative; z-index: 1; }
+      /* カードの外に直接置かれる見出し＋説明文の組には、ヒーロー説明文と
+         同形式の白系半透明パネル（白55%・直角・輪郭は同色の広い box-shadow で
+         ぼかして写真に馴染ませる）を背後に敷いて可読性を確保する。
+         カード内部の文字には付けない。 */
+      .soft-panel {
+        background: rgba(255, 255, 255, 0.55);
+        box-shadow: 0 0 22px 10px rgba(255, 255, 255, 0.55);
+        border-radius: 0;
+      }
+      @media (prefers-color-scheme: dark) {
+        .soft-panel {
+          background: rgba(32, 34, 30, 0.78);
+          box-shadow: 0 0 22px 10px rgba(32, 34, 30, 0.55);
+        }
+      }
+
+      /* ---------- ナビゲーション ---------- */
+      .site-nav {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--frame);
+        border-bottom: 3px solid var(--green);
+      }
+      .site-nav-inner {
+        max-width: 1020px;
+        margin: 0 auto;
+        padding: 10px 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--font-hand);
+        font-weight: 400;
+        font-size: 1.1rem;
+        color: #f5f5f5;
+        text-decoration: none;
+        margin-right: auto;
+        min-height: 44px;
+      }
+      .brand img {
+        width: 38px; height: 38px;
+        border-radius: 0;
+        object-fit: cover;
+        border: 2px solid var(--green);
+      }
+      .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+      .tab-btn {
+        font-family: "Noto Sans JP", sans-serif;
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: 0.04em;
+        color: #c9c9c9;
+        background: transparent;
+        border: 1px solid transparent;
+        border-radius: 0;
+        padding: 8px 16px;
+        min-height: 44px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+      }
+      .tab-btn:hover { background: #2a2a2a; color: #ffffff; }
+      .tab-btn[aria-selected="true"] {
+        background: var(--green);
+        color: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        .tab-btn[aria-selected="true"] { color: #141414; }
+      }
+
+      main { max-width: 1020px; margin: 0 auto; padding: 0 18px 40px; }
+      .page { display: none; }
+      .page.active { display: block; animation: fadein 0.35s ease; }
+      @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .page.active { animation: none; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- ヒーロー（案12「滝壺への川」） ----------
+         レイヤー順：共通固定背景（.bg-fixed）＜ 円盤（.hero-art::before）＜ アートワーク（img）＜ 文字（最前面）。
+         背景は全ページ共通の固定レイヤーが担い、ヒーロー自体は背景を持たない。
+         円盤はアートワーク直径の128%（inset:-14%）の真円で、明るいグレーの
+         放射グラデーション＋blurで縁を幅広くボカす。
+         アートワークは真円マスクで切り取り、縁はフェードさせる。
+         文字は背後の四角パネル無しで、一文字ずつの輪郭に沿う生成りの
+         多方向シャドウ＋12pxハローで可読性を確保し、z-indexで最前面に置く。
+         ただし開始日の行（.hero-kicker）だけはハローを外し、通常の濃い文字にする。 */
+      .hero {
+        position: relative;
+        width: 100vw;
+        margin-left: calc(50% - 50vw);
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-areas: "head" "art" "body";
+        row-gap: 0;
+        padding: 54px max(18px, calc(50vw - 510px)) 62px;
+        background: transparent;
+      }
+      .hero-head { grid-area: head; min-width: 0; position: relative; z-index: 2; text-align: center; max-width: 840px; margin: 0 auto; width: fit-content; }
+      .hero-body { grid-area: body; min-width: 0; position: relative; z-index: 2; text-align: center; max-width: 840px; margin: 0 auto; width: 100%; }
+      .hero-head, .hero-body {
+        text-shadow:
+          0 0 1px rgba(255, 253, 240, 0.95),
+          1px 0 0 rgba(255, 253, 240, 0.9), -1px 0 0 rgba(255, 253, 240, 0.9),
+          0 1px 0 rgba(255, 253, 240, 0.9), 0 -1px 0 rgba(255, 253, 240, 0.9),
+          1px 1px 0 rgba(255, 253, 240, 0.85), -1px 1px 0 rgba(255, 253, 240, 0.85),
+          1px -1px 0 rgba(255, 253, 240, 0.85), -1px -1px 0 rgba(255, 253, 240, 0.85),
+          2px 0 1px rgba(255, 253, 240, 0.55), -2px 0 1px rgba(255, 253, 240, 0.55),
+          0 2px 1px rgba(255, 253, 240, 0.55), 0 -2px 1px rgba(255, 253, 240, 0.55),
+          3px 0 2px rgba(255, 253, 240, 0.38), -3px 0 2px rgba(255, 253, 240, 0.38),
+          0 3px 2px rgba(255, 253, 240, 0.38), 0 -3px 2px rgba(255, 253, 240, 0.38),
+          0 0 12px rgba(255, 253, 240, 0.6);
+      }
+      /* ヒーローのタイトルまわり（開始日・番組名・キャッチ）も、説明文と同じ
+         半透明パネルの背後に置く。パネルが可読性を担うため、強いハローは弱める */
+      .hero-head.soft-panel {
+        padding: 22px 26px 10px;
+        text-shadow: 0 0 5px rgba(255, 255, 255, 0.35), 0 1px 2px rgba(255, 255, 255, 0.4);
+      }
+      @media (prefers-color-scheme: dark) {
+        /* ダークモードでは、濃い色の開始日行が暗いパネルの上で沈まないよう明るくする */
+        .hero-kicker { color: #d8e6c8; text-shadow: none; }
+        .hero-kicker .kicker-now { color: rgba(216, 230, 200, 0.78); }
+      }
+      .hero-art {
+        grid-area: art;
+        position: relative;
+        border: none;
+        box-shadow: none;
+        background: transparent;
+        overflow: visible;
+        border-radius: 50%;
+        width: min(400px, 78vw);
+        margin: 10px auto 4px;
+      }
+      .hero-art::before {
+        content: "";
+        position: absolute;
+        inset: -14%;
+        z-index: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle at center, rgba(210, 216, 207, 0.7) 52%, rgba(210, 216, 207, 0.56) 68%, rgba(210, 216, 207, 0.26) 84%, rgba(210, 216, 207, 0) 100%);
+        filter: blur(16px);
+        pointer-events: none;
+      }
+      .hero-art img {
+        position: relative;
+        z-index: 1;
+        width: 100%; height: auto;
+        -webkit-mask-image: radial-gradient(circle closest-side at 50% 50%, #000 75%, rgba(0, 0, 0, 0.50) 85%, transparent 100%);
+        mask-image: radial-gradient(circle closest-side at 50% 50%, #000 75%, rgba(0, 0, 0, 0.50) 85%, transparent 100%);
+      }
+      /* 開始日の行はハロー（光る影）の対象外：通常の濃い文字に、ごく薄い影だけを付ける。
+         2行形式：1行目＝番組開始日、2行目＝現在時点の継続期間（少し小さく・薄く） */
+      .hero-kicker {
+        display: block;
+        color: #22301d;
+        font-weight: 700;
+        font-size: 0.92rem;
+        letter-spacing: 0.06em;
+        margin-bottom: 16px;
+        text-shadow: 0 1px 3px rgba(255, 253, 240, 0.65), 0 0 10px rgba(255, 253, 240, 0.4);
+      }
+      .hero-kicker .kicker-now {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: rgba(34, 48, 29, 0.72);
+        margin-top: 2px;
+      }
+      .hero h1 {
+        font-family: var(--font-hand);
+        font-size: clamp(2.1rem, 5.6vw, 3.2rem);
+        font-weight: 400;
+        line-height: 1.3;
+        margin: 0 0 14px;
+        letter-spacing: 0.02em;
+      }
+      .hero-catch {
+        font-family: var(--font-hand);
+        font-size: 1.3rem;
+        font-weight: 400;
+        line-height: 1.6;
+        color: var(--green-deep);
+        margin: 0 0 14px;
+      }
+      /* 説明文は中央寄せだと折り返し後の行が短く不自然なため、文章の塊は中央に置いたまま左寄せにする。
+         長文が写真の上に直接乗るこの箇所にだけ、白系の半透明パネルを敷く（パネルは局所的に使う方針）。
+         角は現行デザインに合わせて直角のまま、輪郭は同色の広い box-shadow でぼかして写真に馴染ませる。
+         パネルが可読性を担うため、この文章ではヒーロー共通の強いハローは弱める。 */
+      .hero-lead {
+        color: var(--ink-soft);
+        margin: 0 auto 26px;
+        max-width: 640px;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.55);
+        padding: 18px 22px;
+        border-radius: 0;
+        box-shadow: 0 0 22px 10px rgba(255, 255, 255, 0.55);
+        text-shadow: 0 0 4px rgba(255, 255, 255, 0.3);
+      }
+      @media (prefers-color-scheme: dark) {
+        .hero-lead {
+          background: rgba(32, 34, 30, 0.78);
+          box-shadow: 0 0 22px 10px rgba(32, 34, 30, 0.55);
+          color: #dcdcdc;
+          text-shadow: none;
+        }
+      }
+      .listen-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 10px 22px;
+        border-radius: 0;
+        font-weight: 700;
+        font-size: 0.98rem;
+        text-decoration: none;
+        transition: background 0.15s ease;
+      }
+      .btn:hover { filter: brightness(1.08); }
+      .btn-primary { background: var(--green); color: #ffffff; box-shadow: none; }
+      @media (prefers-color-scheme: dark) { .btn-primary { color: #141414; } }
+      .btn-ghost {
+        background: var(--surface);
+        color: var(--ink);
+        border: 2px solid var(--line);
+      }
+
+      /* ---------- セクション共通 ---------- */
+      section.block { padding: 56px 0 8px; }
+      .block-head { margin-bottom: 28px; border-bottom: 2px solid var(--ink); padding: 16px 20px 14px; }
+      .block-head h2 {
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: clamp(1.45rem, 3.4vw, 1.9rem); font-weight: 900; margin: 0;
+        line-height: 1.35;
+        color: var(--ink);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 26px;
+      }
+      .player-wrap {
+        border-radius: var(--radius);
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--line);
+        background: var(--surface);
+      }
+      /* LISTENプレーヤー：iframeの高さをプレーヤー本体の自然な高さに合わせ、
+         下に白い空白が余らないようにする。本体の高さは埋め込み側のレイアウトから算出：
+         ヘッダー148px＋エピソード行88px×3＋リストの余白16px＋枠2px＝約430px。
+         本体のレイアウトはiframe幅640pxを境に切り替わり（ヘッダーの画像が112px→96px）、
+         当ページではビューポート幅677pxあたりが境になるため、高さの切り替えもそれに合わせる。 */
+      .player-wrap iframe { display: block; width: 100%; border: 0; height: 436px; }
+      @media (max-width: 676px) {
+        .player-wrap iframe { height: 420px; }
+      }
+
+      .about-card p { margin: 0 0 16px; }
+      .about-card p:last-child { margin-bottom: 0; }
+      .about-lead { font-size: 1.02rem; line-height: 2; }
+      .about-key { font-size: 1.15em; font-weight: 900; color: var(--green-deep); }
+      .people-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .person-label {
+        font-family: var(--font-hand);
+        font-size: 1.25rem;
+        color: var(--green-deep);
+        margin: 0 0 12px;
+      }
+      .host-card { text-align: center; }
+      .host-card .person-label { text-align: center; }
+      .helper-card { display: flex; flex-direction: column; justify-content: center; text-align: center; }
+      .helper-card p { margin: 0 0 10px; color: var(--ink-soft); }
+      .helper-card p:last-child { margin-bottom: 0; }
+      .host-card img {
+        width: 210px;
+        max-width: 100%;
+        aspect-ratio: 4 / 5;
+        border-radius: 0;
+        object-fit: cover;
+        object-position: center 12%;
+        margin: 0 auto 14px;
+        border: 1px solid var(--line);
+      }
+      .host-name { font-family: var(--font-hand); font-weight: 400; font-size: 1.35rem; margin: 0 0 2px; }
+      .host-role { color: var(--ink-soft); font-size: 0.9rem; margin: 0; }
+
+      .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .contact-grid p { margin: 0 0 14px; color: var(--ink-soft); }
+      .sns-list { display: flex; flex-wrap: wrap; gap: 10px; }
+      .sns-link {
+        display: inline-flex; align-items: center; gap: 7px;
+        min-height: 44px;
+        padding: 8px 18px;
+        border-radius: 0;
+        background: var(--surface-2);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-decoration: none;
+        border: 1px solid var(--line);
+      }
+      .sns-link:hover { background: var(--green-soft); }
+      .sns-link svg { width: 17px; height: 17px; flex: none; }
+
+      /* ---------- ページ見出し ---------- */
+      .page-head { margin-top: 40px; padding: 24px 22px 18px; }
+      .page-head h2 { font-family: var(--font-hand); font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 400; margin: 0 0 14px; color: var(--ink); line-height: 1.3; border-bottom: 3px solid var(--ink); padding-bottom: 14px; }
+      .page-head p { color: var(--ink-soft); margin: 0; max-width: 44em; }
+      .page-head .note { margin-top: 22px; }
+      .note {
+        font-size: 0.88rem;
+        color: var(--ink-soft);
+        background: var(--green-mist);
+        border: 1px solid var(--green-soft);
+        border-radius: 0;
+        padding: 12px 18px;
+        margin: 22px 0 0;
+      }
+
+      /* ---------- インプッターカード ---------- */
+      .inputter-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin: 26px auto 0;
+        max-width: 800px;
+      }
+      .inputter-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .inputter-card h3 {
+        margin: 0;
+        font-family: var(--font-hand);
+        font-size: 1.3rem;
+        font-weight: 400;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .inputter-card h3::before {
+        content: "";
+        width: 12px; height: 12px;
+        border-radius: 50% 50% 50% 4px;
+        background: var(--green);
+        flex: none;
+        transform: rotate(-8deg);
+      }
+      .inputter-card p { margin: 0; color: var(--ink-soft); font-size: 0.94rem; line-height: 1.85; }
+      .inputter-card p + p { margin-top: 10px; }
+      .inputter-card p a {
+        color: var(--green-deep);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .inputter-card p a:hover { color: var(--green); }
+      .inputter-links { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 6px; }
+      .chip-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 40px;
+        padding: 6px 2px;
+        background: none;
+        color: var(--green-deep);
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+      .chip-link:hover { color: var(--green); }
+      @media (prefers-color-scheme: dark) {
+        .chip-link { color: var(--green); }
+        .chip-link:hover { color: var(--green-deep); }
+      }
+      .chip-link svg { display: none; }
+      /* 宣伝文が無い人は、リンクボタン自体をカードの主役にする */
+      .inputter-card.no-text .inputter-links { flex-direction: column; align-items: flex-start; }
+      .inputter-card.no-text .chip-link { justify-content: flex-start; font-size: 0.95rem; padding: 6px 2px; }
+
+      /* ---------- インプットする ---------- */
+      #contact-area { scroll-margin-top: 84px; }
+      .plan-group { margin-top: 52px; }
+      .plan-head { padding: 16px 20px 14px; margin-bottom: 18px; }
+      .plan-head h3 { font-size: 1.35rem; font-weight: 900; margin: 0 0 8px; line-height: 1.45; border-left: none; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+      .plan-head h3:only-child { margin-bottom: 0; }
+      .plan-head p { color: var(--ink-soft); margin: 0; font-size: 0.95rem; max-width: 44em; }
+      .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 18px;
+        padding-top: 12px;
+      }
+      .plan-card {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 28px 24px 24px;
+        text-align: center;
+        display: flex; flex-direction: column; gap: 10px; align-items: center;
+      }
+      .plan-ribbon {
+        position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+        background: var(--green-deep); color: #ffffff;
+        font-size: 0.8rem; font-weight: 900; letter-spacing: 0.14em;
+        padding: 4px 16px; border-radius: 0; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) {
+        .plan-ribbon { background: var(--green); color: #141414; }
+      }
+      .plan-price { font-size: 2rem; font-weight: 900; line-height: 1.2; }
+      .plan-price small { font-size: 0.95rem; font-weight: 700; color: var(--ink-soft); }
+      .plan-note {
+        font-family: var(--font-hand);
+        color: var(--green-deep);
+        font-size: 1.08rem; line-height: 1.6; margin: 0;
+      }
+      .plan-card .btn { width: 100%; justify-content: center; }
+      .mac-box {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 0;
+        padding: 26px;
+      }
+      .mac-box p { margin: 0 0 16px; max-width: 46em; }
+      .mac-desc { color: var(--ink); }
+      /* スプレッドシート埋め込み：シート全体（集計・円グラフ・入金記録）をそのまま見せる。
+         スマホではシートが横に広いので、枠の中で横スクロールできる形にする。 */
+      .mac-embed-wrap {
+        border: 1px solid var(--line);
+        background: #ffffff;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        margin: 20px 0 0;
+      }
+      .mac-embed-wrap iframe {
+        display: block;
+        width: 100%;
+        min-width: 680px;
+        height: 820px;
+        border: 0;
+      }
+      .mac-scroll-note { font-size: 0.82rem; color: var(--ink-soft); margin: 8px 0 0; }
+      .mac-toggle {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--green-deep);
+        background: none;
+        border: none;
+        padding: 6px 0;
+        min-height: 44px;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        font-family: inherit;
+      }
+      .mac-toggle:hover { color: var(--green); }
+      /* シートが読み込めない環境向けの代替：円グラフ */
+      .mac-fallback {
+        margin-top: 20px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 22px;
+        text-align: center;
+      }
+      .mac-fallback[hidden] { display: none; }
+      .mac-fallback-title { font-weight: 900; font-size: 1.05rem; margin: 0 0 4px; }
+      .mac-fallback-sub {
+        font-family: var(--font-hand);
+        color: var(--green-deep);
+        font-size: 1.05rem;
+        margin: 0 0 14px;
+      }
+      .mac-fallback-note { font-size: 0.82rem; color: var(--ink-soft); margin: 0 0 16px; }
+      .mac-pie { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; justify-content: center; }
+      .mac-pie svg { width: 200px; height: 200px; flex: none; }
+      .mac-legend { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 0.95rem; }
+      .mac-legend li { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+      .mac-legend .swatch { width: 14px; height: 14px; flex: none; position: relative; top: 2px; }
+      .mac-legend .amt { font-weight: 900; font-variant-numeric: tabular-nums; }
+      .mac-legend .pct { color: var(--ink-soft); font-size: 0.88rem; }
+      .mac-actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+      .mac-fine { font-size: 0.82rem; color: var(--ink-soft); margin: 14px 0 0; }
+      @media (max-width: 640px) {
+        .mac-embed-wrap iframe { height: 620px; min-width: 620px; }
+        .mac-box { padding: 18px 14px; }
+      }
+      .other-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .other-item {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+      }
+      .other-item h4 { margin: 0 0 6px; font-size: 1rem; font-weight: 900; }
+      .other-item p { margin: 0; color: var(--ink-soft); font-size: 0.92rem; }
+
+      /* ---------- フッター ---------- */
+      footer {
+        border-top: 3px solid var(--green);
+        background: var(--frame);
+        color: #e8e8e8;
+        margin-top: 50px;
+      }
+      footer a { color: #bcd8a8; }
+      .footer-inner {
+        max-width: 1020px; margin: 0 auto;
+        padding: 30px 18px 36px;
+        display: flex; flex-wrap: wrap; gap: 14px 28px;
+        align-items: center; justify-content: space-between;
+      }
+      .footer-inner .f-brand { font-family: var(--font-hand); font-weight: 400; font-size: 1.05rem; }
+      .footer-inner .f-mail { color: #c9c9c9; font-size: 0.92rem; }
+      .footer-inner .f-copy { width: 100%; color: #9a9a9a; font-size: 0.82rem; margin: 4px 0 0; }
+      .footer-sns { width: 100%; }
+      .footer-sns .sns-link { background: #2a2a2a; color: #f5f5f5; border-color: #444444; }
+      .footer-sns .sns-link:hover { background: #3a3a3a; }
+      .host-card .sns-list { justify-content: center; margin-top: 14px; }
+
+      /* ---------- レスポンシブ ---------- */
+      @media (max-width: 760px) {
+        .hero { padding-top: 40px; }
+        .people-grid, .contact-grid { grid-template-columns: 1fr; }
+        .brand span { display: none; }
+        .site-nav-inner { justify-content: center; }
+        .brand { margin-right: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-fixed" aria-hidden="true"></div>
+    <header class="site-nav">
+      <div class="site-nav-inner">
+        <a class="brand" href="#" data-goto="home">
+          <img src="assets/artwork.jpg" alt="" />
+          <span>シュウの放すラジオ</span>
+        </a>
+        <nav class="tabs" role="tablist" aria-label="ページ切り替え">
+          <button class="tab-btn" role="tab" id="tab-home" aria-selected="true" aria-controls="page-home" data-page="home">トップ</button>
+          <button class="tab-btn" role="tab" id="tab-inputters" aria-selected="false" aria-controls="page-inputters" data-page="inputters">インプッターさん紹介</button>
+          <button class="tab-btn" role="tab" id="tab-input" aria-selected="false" aria-controls="page-input" data-page="input">インプットする</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= トップ ================= -->
+      <section class="page active" id="page-home" role="tabpanel" aria-labelledby="tab-home">
+        <div class="hero">
+          <div class="hero-head soft-panel">
+            <span class="hero-kicker"><span class="kicker-start">番組開始日：2020年12月31日</span><span class="kicker-now" id="start-line">2026年12月現在　5年11ヶ月継続中</span></span>
+            <h1>シュウの放すラジオ</h1>
+            <p class="hero-catch">インプットではなく #アウトプットが先 な社会を思い描いて…</p>
+          </div>
+          <div class="hero-art">
+            <img src="assets/artwork.jpg" alt="シュウの放すラジオのアートワーク。木の幹と緑の葉を背景にした、フェルト人形のシュウの顔" />
+          </div>
+          <div class="hero-body">
+            <p class="hero-lead">シュウこと坂元修一が、自分の生き方・考え方を中心に話すPodcastチャンネルです<br />欲しがることより、放す（手放す）ことの方が大事と思い、なるべくお金を使わない生活<br />自分が存在するだけで意味があるなら、それを残していこうと思いました</p>
+            <div class="listen-row">
+              <a class="btn btn-primary" href="https://listen.style/p/sakashushu" target="_blank" rel="noopener">LISTEN</a>
+              <a class="btn btn-ghost" href="https://open.spotify.com/show/1ErpgoqO1s5OxuksB8NiAi" target="_blank" rel="noopener">Spotify</a>
+              <a class="btn btn-ghost" href="https://podcasts.apple.com/jp/podcast/%E3%82%B7%E3%83%A5%E3%82%A6%E3%81%AE%E6%94%BE%E3%81%99%E3%83%A9%E3%82%B8%E3%82%AA/id1546977054" target="_blank" rel="noopener">Apple Podcasts</a>
+              <a class="btn btn-ghost" href="https://music.amazon.co.jp/podcasts/30410c91-930c-4e6b-998a-f4c14ef59b33/%E3%82%B7%E3%83%A5%E3%82%A6%E3%81%AE%E6%94%BE%E3%81%99%E3%83%A9%E3%82%B8%E3%82%AA" target="_blank" rel="noopener">Amazon Music</a>
+            </div>
+          </div>
+        </div>
+
+        <section class="block">
+          <div class="block-head soft-panel">
+            <h2>最新のエピソード</h2>
+          </div>
+          <div class="player-wrap">
+            <iframe id="listen-player" title="LISTEN シュウの放すラジオ プレーヤー" data-src="https://listen.style/p/sakashushu/player?theme=light&episodes=3" height="436" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="block-head soft-panel">
+            <h2>シュウ放について</h2>
+          </div>
+          <div class="card about-card">
+            <p class="about-lead">#シュウの放すラジオ<br />略して #シュウ放 は<br />#生きるポスト資本主義 で #試想家 なつもりのシュウが<br /><strong class="about-key">#アウトプットが先</strong><br />で回る社会をイメージして、残りの人生をその働きかけに全振りすべく、勝手に一人でアウトプットし続ける番組です</p>
+            <p>2022年より、労働を対価とした活動を一旦停止し、アウトプット社会での循環が成り立つまで、シュウの放すラジオでのスポンサー（シュウ放ではインプッターと呼びます）の権利を定期購入する窓口、<a href="#input" data-goto="input">#シュウ放インプッター</a> を設けました</p>
+            <p>購入して頂ける方は月100円からよろしくお願いします！</p>
+            <p>そして！アウトプット社会への歩みは、大げさでなくシュウ放の認知度の増加にかかっていると、大胆不敵にも思っておりますので、気が向いたら積極的に、シュウ放について投稿して頂けると嬉しいです！</p>
+          </div>
+          <div class="people-grid">
+            <div class="card host-card">
+              <p class="person-label">配信者</p>
+              <img src="assets/shu-photo.jpg" alt="シュウ（坂元修一）の写真。屋外でチェック柄のシャツを着て微笑む近影" />
+              <p class="host-name">シュウ（坂元 修一）</p>
+              <p class="host-role">ポッドキャストに人生全振りした人</p>
+              <p style="margin:10px 0 0; font-size:0.9rem;"><a href="mailto:sakashushu@gmail.com">sakashushu@gmail.com</a></p>
+              <div class="sns-list">
+                <a class="sns-link" href="https://twitter.com/sakashushu" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.7l-8.1 9.3L24 23.9h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 2.1h7.7l5.3 7 5.9-7zm-1.3 19.5h2L6.6 4.2H4.4l13.2 17.4z"/></svg>
+                  X
+                </a>
+                <a class="sns-link" href="https://www.instagram.com/sakashushu/" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+                  Instagram
+                </a>
+                <a class="sns-link" href="https://www.facebook.com/sakashushu" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 23v-8.2h2.8l.4-3.2h-3.2V9.5c0-.9.3-1.6 1.6-1.6h1.7V5.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V23h3.4z"/></svg>
+                  Facebook
+                </a>
+                <a class="sns-link" href="https://www.youtube.com/channel/UCk_JtqB21HN7gmQ2s1YlPfw" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2s-.2-1.6-.9-2.2c-.9-.9-1.9-.9-2.3-1C16.6 3.8 12 3.8 12 3.8s-4.6 0-7.8.2c-.4.1-1.4.1-2.3 1-.7.6-.9 2.2-.9 2.2S.8 9 .8 10.9v1.7c0 1.9.2 3.7.2 3.7s.2 1.6.9 2.2c.9.9 2 .9 2.5 1 1.8.2 7.6.2 7.6.2s4.6 0 7.8-.3c.4-.1 1.4-.1 2.3-1 .7-.6.9-2.2.9-2.2s.2-1.9.2-3.7v-1.7c0-1.9-.2-3.7-.2-3.7zM9.8 15.1V8.4l6.2 3.4-6.2 3.3z"/></svg>
+                  YouTube
+                </a>
+                <a class="sns-link" href="https://mixi.social/@sakashushu" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12.6c2.4 0 4.5 1.9 4.5 4.3V19h-9v-2.1c0-2.4 2-4.3 4.5-4.3zM16.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7.8 12.7c.3 0 .7 0 1 .1C7.3 13.5 6 15.1 6 17v2H3v-2c0-2.4 2.1-4.3 4.8-4.3zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+                  mixi2
+                </a>
+                <a class="sns-link" href="https://bsky.app/profile/sakashushu.bsky.social" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 10.6c-1-2-3.6-5.4-6.1-7.1C3.6 1.9 2.4 2.2 1.9 2.5 1.2 2.9 1 4 1 5.7c0 .9.4 4 .8 5.3-.1.5-.1 1.1.1 1.6.5 1.7 2.3 2.3 3.9 2.1-.5.6-1.1 1.1-1.9 1.5-1.2.6-2.6.5-3.8-.1.6 1 1.6 1.7 2.7 2 1.2.2 2.5-.1 3.5-.9.4-.3.8-.7 1.2-1.1.4.4.8.8 1.2 1.1 1 .8 2.3 1.1 3.5.9 1.1-.3 2.1-1 2.7-2-1.2.6-2.6.7-3.8.1-.8-.4-1.4-.9-1.9-1.5 1.6.2 3.4-.4 3.9-2.1.2-.5.2-1.1.1-1.6.4-1.3.8-4.4.8-5.3 0-1.7-.2-2.8-.9-3.2-.5-.3-1.7-.6-4 .9-2.5 1.7-5.1 5.1-6.1 7.1z"/></svg>
+                  Bluesky
+                </a>
+              </div>
+            </div>
+            <div class="card helper-card">
+              <p class="person-label">協力者</p>
+              <p>いつも絶賛募集中！</p>
+              <p>協力してくれる方は<br />いつでもご連絡下さい！</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="block-head soft-panel">
+            <h2>つながる</h2>
+          </div>
+          <div class="contact-grid">
+            <div class="card">
+              <h3 style="margin:0 0 8px; font-weight:900;">お便りを送る</h3>
+              <p>番組へのご意見・ご質問は、お便りフォームからどうぞ。いただいたお便りは番組で紹介させてもらうことがあります。</p>
+              <a class="btn btn-primary" href="https://docs.google.com/forms/d/1wsDqvSYmF_Pmchy0oBy-LzBSZ4qsqwR7KxLP-baInJo/viewform" target="_blank" rel="noopener">お便りフォームを開く</a>
+              <p style="margin:14px 0 0; font-size:0.9rem;">メール：<a href="mailto:sakashushu@gmail.com">sakashushu@gmail.com</a></p>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 8px; font-weight:900;">SNS</h3>
+              <p>日々のつぶやきや配信のお知らせはこちら。</p>
+              <div class="sns-list">
+                <a class="sns-link" href="https://twitter.com/sakashushu" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.7l-8.1 9.3L24 23.9h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 2.1h7.7l5.3 7 5.9-7zm-1.3 19.5h2L6.6 4.2H4.4l13.2 17.4z"/></svg>
+                  X
+                </a>
+                <a class="sns-link" href="https://www.instagram.com/sakashushu/" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+                  Instagram
+                </a>
+                <a class="sns-link" href="https://www.facebook.com/sakashushu" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 23v-8.2h2.8l.4-3.2h-3.2V9.5c0-.9.3-1.6 1.6-1.6h1.7V5.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V23h3.4z"/></svg>
+                  Facebook
+                </a>
+                <a class="sns-link" href="https://www.youtube.com/channel/UCk_JtqB21HN7gmQ2s1YlPfw" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2s-.2-1.6-.9-2.2c-.9-.9-1.9-.9-2.3-1C16.6 3.8 12 3.8 12 3.8s-4.6 0-7.8.2c-.4.1-1.4.1-2.3 1-.7.6-.9 2.2-.9 2.2S.8 9 .8 10.9v1.7c0 1.9.2 3.7.2 3.7s.2 1.6.9 2.2c.9.9 2 .9 2.5 1 1.8.2 7.6.2 7.6.2s4.6 0 7.8-.3c.4-.1 1.4-.1 2.3-1 .7-.6.9-2.2.9-2.2s.2-1.9.2-3.7v-1.7c0-1.9-.2-3.7-.2-3.7zM9.8 15.1V8.4l6.2 3.4-6.2 3.3z"/></svg>
+                  YouTube
+                </a>
+                <a class="sns-link" href="https://mixi.social/@sakashushu" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12.6c2.4 0 4.5 1.9 4.5 4.3V19h-9v-2.1c0-2.4 2-4.3 4.5-4.3zM16.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7.8 12.7c.3 0 .7 0 1 .1C7.3 13.5 6 15.1 6 17v2H3v-2c0-2.4 2.1-4.3 4.8-4.3zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+                  mixi2
+                </a>
+                <a class="sns-link" href="https://bsky.app/profile/sakashushu.bsky.social" target="_blank" rel="noopener">
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 10.6c-1-2-3.6-5.4-6.1-7.1C3.6 1.9 2.4 2.2 1.9 2.5 1.2 2.9 1 4 1 5.7c0 .9.4 4 .8 5.3-.1.5-.1 1.1.1 1.6.5 1.7 2.3 2.3 3.9 2.1-.5.6-1.1 1.1-1.9 1.5-1.2.6-2.6.5-3.8-.1.6 1 1.6 1.7 2.7 2 1.2.2 2.5-.1 3.5-.9.4-.3.8-.7 1.2-1.1.4.4.8.8 1.2 1.1 1 .8 2.3 1.1 3.5.9 1.1-.3 2.1-1 2.7-2-1.2.6-2.6.7-3.8.1-.8-.4-1.4-.9-1.9-1.5 1.6.2 3.4-.4 3.9-2.1.2-.5.2-1.1.1-1.6.4-1.3.8-4.4.8-5.3 0-1.7-.2-2.8-.9-3.2-.5-.3-1.7-.6-4 .9-2.5 1.7-5.1 5.1-6.1 7.1z"/></svg>
+                  Bluesky
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ================= インプッターさん紹介 ================= -->
+      <section class="page" id="page-inputters" role="tabpanel" aria-labelledby="tab-inputters">
+        <div class="page-head soft-panel">
+          <h2>インプッターさんご紹介</h2>
+          <p>当初は番組の概要欄に記載していた、インプッターさん（*）のご紹介と、彼らが宣伝したい内容。概要欄には文字数制限があり、どんどん増えるインプッターさんが書ききれない程になってきました。ということで、最大限の感謝を込めてこちらに思う存分記載させて頂きます。インプッターの皆様、ありがとうございます！ホントに本っっっ当に感謝しております！</p>
+          <p style="font-size:0.85rem; margin-top:10px;">* シュウ放インプッターになってくれた方。月額継続、又は単発でシュウにインプットしてくれた方</p>
+        </div>
+
+        <div class="inputter-grid" id="inputter-grid"></div>
+
+        <p class="note">このページは試作です。インプッターさん全94名を掲載しています。本番では、Googleスプレッドシートに行を足すだけで追加・更新できる形にする予定です。</p>
+      </section>
+
+      <!-- ================= インプットする ================= -->
+      <section class="page" id="page-input" role="tabpanel" aria-labelledby="tab-input">
+        <div class="page-head soft-panel">
+          <h2>シュウ放インプッターになる</h2>
+          <p>シュウが放すラジオを継続しつつ、#アウトプットが先 で回る社会で生きて行けるようになるまで、シュウの放すラジオでのスポンサー（シュウ放ではインプッターと呼びます）の権利を定期購入する窓口になります！</p>
+          <p class="note">購入後に定期決済を停止したい場合は <a href="mailto:sakashushu@gmail.com">sakashushu@gmail.com</a> までご連絡を！</p>
+        </div>
+
+        <div class="plan-group">
+          <div class="plan-head soft-panel">
+            <h3>月額継続インプット</h3>
+          </div>
+          <div class="plan-grid">
+            <div class="plan-card">
+              <span class="plan-ribbon">おすすめ</span>
+              <div class="plan-price">¥100<small> / 月</small></div>
+              <p class="plan-note">基本的にこれで充分<br />ありがとうございます！</p>
+              <a class="btn btn-primary" href="#contact-area" data-contact-scroll>直接ご連絡ください</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥300<small> / 月</small></div>
+              <p class="plan-note">メチャありがたいっす！<br />ありがとうございます！</p>
+              <a class="btn btn-primary" href="https://buy.stripe.com/aEU8zsf5DgKEeBO28b" target="_blank" rel="noopener">月額300円でインプット</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥500<small> / 月</small></div>
+              <p class="plan-note">これが限界！<br />感謝しか無いです！</p>
+              <a class="btn btn-primary" href="https://buy.stripe.com/fZeaHA8HffGA51ebIM" target="_blank" rel="noopener">月額500円でインプット</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-group">
+          <div class="plan-head soft-panel">
+            <h3>Mac代金補填状況</h3>
+          </div>
+          <div class="mac-box">
+            <p class="mac-desc">シュウが2025/11/20に購入したMacの代金を、インプットでどのぐらい補填できているか？のグラフです！</p>
+            <div id="mac-sheet-view">
+              <div class="mac-embed-wrap">
+                <iframe id="mac-sheet" title="Mac代金補填状況のスプレッドシート（集計・円グラフ・入金記録）" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_PTr1FFmdVoQQe1hqyZpCBVHZbcDV5DD3T9zmduWY-41eU4Z7sN6usNJImUwNrvI8uT31rFg7QI5H/pubhtml?widget=true&amp;headers=false" loading="lazy"></iframe>
+              </div>
+              <p class="mac-scroll-note">シートは枠の中でスクロールして見られます（スマホでは横にスクロールできます）。</p>
+              <button type="button" class="mac-toggle" id="mac-to-pie">シートが表示されない場合はこちら（円グラフで見る）</button>
+            </div>
+            <div class="mac-fallback" id="mac-fallback" hidden>
+              <p class="mac-fallback-title">Mac代金補填状況</p>
+              <p class="mac-fallback-sub">インプットで全部補填出来たらすごいな〜</p>
+              <div class="mac-pie">
+                <svg viewBox="0 0 200 200" role="img" aria-label="Mac代金補填状況の円グラフ。インプット合計18,980円で補填率は11.87パーセント、残高は140,912円です">
+                  <circle cx="100" cy="100" r="80" fill="#c0504d"></circle>
+                  <path d="M100,100 L100,20 A80,80 0 0 1 154.2,41.2 Z" fill="#4f81bd"></path>
+                </svg>
+                <ul class="mac-legend">
+                  <li><span class="swatch" style="background:#4f81bd"></span>インプット合計 <span class="amt">¥18,980</span> <span class="pct">（11.87%）</span></li>
+                  <li><span class="swatch" style="background:#c0504d"></span>残高 <span class="amt">¥140,912</span> <span class="pct">（88.13%）</span></li>
+                  <li>購入したMac代金 <span class="amt">¥159,892</span></li>
+                </ul>
+              </div>
+              <button type="button" class="mac-toggle" id="mac-to-sheet">スプレッドシート表示に戻す</button>
+            </div>
+            <p style="margin-top:22px;">Mac代金の為のインプットは、最下部を見て頂いてPayPay、又は下記の単発インプットを送付した上で、シュウに直接ご連絡下さい！</p>
+            <div class="mac-actions">
+              <a class="btn btn-ghost" href="https://docs.google.com/spreadsheets/d/e/2PACX-1vT_PTr1FFmdVoQQe1hqyZpCBVHZbcDV5DD3T9zmduWY-41eU4Z7sN6usNJImUwNrvI8uT31rFg7QI5H/pubhtml" target="_blank" rel="noopener">スプレッドシートで見る</a>
+            </div>
+            <p class="mac-fine">上の表はスプレッドシートそのものを表示しています。シートを更新すれば、このページの表示にもそのまま反映されます。</p>
+          </div>
+        </div>
+
+        <div class="plan-group">
+          <div class="plan-head soft-panel">
+            <h3>単発でインプットする</h3>
+            <p>なるべく事前にご連絡いただけると有難いです（連絡先は最下部）</p>
+          </div>
+          <div class="plan-grid">
+            <div class="plan-card">
+              <div class="plan-price">¥100<small> / 単発</small></div>
+              <a class="btn btn-primary" href="#contact-area" data-contact-scroll>直接ご連絡ください</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥500<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/5kA9Dw9LjcuoalybIR" target="_blank" rel="noopener">単発500円でインプット</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥1,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/6oEg1U4qZcuo65i8wG" target="_blank" rel="noopener">単発1,000円でインプット</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-group">
+          <div class="plan-head soft-panel">
+            <h3>シュウの生活ドキュメント撮影の貴哉さんへのギャラの為だけのインプット窓口</h3>
+            <p>なるべく事前にご連絡いただけると有難いです（連絡先は最下部）</p>
+          </div>
+          <div class="plan-grid">
+            <div class="plan-card">
+              <div class="plan-price">¥1,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/3cs9DwcXvdys2T628p" target="_blank" rel="noopener">単発1,000円でインプット</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥2,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/3csaHAe1z51WgJW00i" target="_blank" rel="noopener">単発2,000円でインプット</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥3,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/00g8zs8Hf9ic79m00j" target="_blank" rel="noopener">単発3,000円でインプット</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-group">
+          <div class="plan-head soft-panel">
+            <h3>シュウが人に会いながら旅する為のインプット窓口</h3>
+            <p>なるべく事前にご連絡いただけると有難いです（連絡先は最下部）</p>
+          </div>
+          <div class="plan-grid">
+            <div class="plan-card">
+              <div class="plan-price">¥1,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/5kA9Dwe1z2TOdxK28m" target="_blank" rel="noopener">単発1,000円でインプット</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥2,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/6oEg1U8Hfamg2T67sH" target="_blank" rel="noopener">単発2,000円でインプット</a>
+            </div>
+            <div class="plan-card">
+              <div class="plan-price">¥3,000<small> / 単発</small></div>
+              <a class="btn btn-primary" href="https://buy.stripe.com/6oEg1U7Db51WbpC7sI" target="_blank" rel="noopener">単発3,000円でインプット</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-group">
+          <div class="plan-head soft-panel">
+            <h3>その他のインプット方法</h3>
+          </div>
+          <div class="other-list">
+            <div class="other-item">
+              <h4>PayPay残高を送る</h4>
+              <p><a class="btn btn-primary" href="#contact-area" data-contact-scroll>直接ご連絡ください</a></p>
+            </div>
+            <div class="other-item">
+              <h4>銀行振込</h4>
+              <p><a class="btn btn-primary" href="#contact-area" data-contact-scroll>直接ご連絡ください</a></p>
+            </div>
+            <div class="other-item">
+              <h4>Amazon ほしい物リスト</h4>
+              <p><a href="https://amzn.to/3DDFvzO" target="_blank" rel="noopener">ほしい物リストを見る</a></p>
+            </div>
+            <div class="other-item">
+              <h4>直接何か送る</h4>
+              <p>880-0301 宮崎県宮崎市佐土原町上田島11198-1　坂元 修一宛</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="plan-group" id="contact-area">
+          <div class="plan-head soft-panel">
+            <h3>連絡先</h3>
+            <p>インプットのご連絡は、メール・SNSのDM・お電話・フォームからどうぞ。匿名で送りたい方はGoogleフォームをご利用ください。</p>
+          </div>
+          <div class="card">
+            <div class="sns-list">
+              <a class="sns-link" href="https://twitter.com/sakashushu" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.7l-8.1 9.3L24 23.9h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 2.1h7.7l5.3 7 5.9-7zm-1.3 19.5h2L6.6 4.2H4.4l13.2 17.4z"/></svg>
+                X
+              </a>
+              <a class="sns-link" href="https://www.instagram.com/sakashushu/" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+                Instagram
+              </a>
+              <a class="sns-link" href="https://www.facebook.com/sakashushu" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 23v-8.2h2.8l.4-3.2h-3.2V9.5c0-.9.3-1.6 1.6-1.6h1.7V5.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V23h3.4z"/></svg>
+                Facebook
+              </a>
+              <a class="sns-link" href="https://www.youtube.com/channel/UCk_JtqB21HN7gmQ2s1YlPfw" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2s-.2-1.6-.9-2.2c-.9-.9-1.9-.9-2.3-1C16.6 3.8 12 3.8 12 3.8s-4.6 0-7.8.2c-.4.1-1.4.1-2.3 1-.7.6-.9 2.2-.9 2.2S.8 9 .8 10.9v1.7c0 1.9.2 3.7.2 3.7s.2 1.6.9 2.2c.9.9 2 .9 2.5 1 1.8.2 7.6.2 7.6.2s4.6 0 7.8-.3c.4-.1 1.4-.1 2.3-1 .7-.6.9-2.2.9-2.2s.2-1.9.2-3.7v-1.7c0-1.9-.2-3.7-.2-3.7zM9.8 15.1V8.4l6.2 3.4-6.2 3.3z"/></svg>
+                YouTube
+              </a>
+              <a class="sns-link" href="https://mixi.social/@sakashushu" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12.6c2.4 0 4.5 1.9 4.5 4.3V19h-9v-2.1c0-2.4 2-4.3 4.5-4.3zM16.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7.8 12.7c.3 0 .7 0 1 .1C7.3 13.5 6 15.1 6 17v2H3v-2c0-2.4 2.1-4.3 4.8-4.3zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+                mixi2
+              </a>
+              <a class="sns-link" href="https://bsky.app/profile/sakashushu.bsky.social" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 10.6c-1-2-3.6-5.4-6.1-7.1C3.6 1.9 2.4 2.2 1.9 2.5 1.2 2.9 1 4 1 5.7c0 .9.4 4 .8 5.3-.1.5-.1 1.1.1 1.6.5 1.7 2.3 2.3 3.9 2.1-.5.6-1.1 1.1-1.9 1.5-1.2.6-2.6.5-3.8-.1.6 1 1.6 1.7 2.7 2 1.2.2 2.5-.1 3.5-.9.4-.3.8-.7 1.2-1.1.4.4.8.8 1.2 1.1 1 .8 2.3 1.1 3.5.9 1.1-.3 2.1-1 2.7-2-1.2.6-2.6.7-3.8.1-.8-.4-1.4-.9-1.9-1.5 1.6.2 3.4-.4 3.9-2.1.2-.5.2-1.1.1-1.6.4-1.3.8-4.4.8-5.3 0-1.7-.2-2.8-.9-3.2-.5-.3-1.7-.6-4 .9-2.5 1.7-5.1 5.1-6.1 7.1z"/></svg>
+                Bluesky
+              </a>
+            </div>
+            <p style="margin:18px 0 0;">メール：<a href="mailto:sakashushu@gmail.com">sakashushu@gmail.com</a></p>
+            <p style="margin:6px 0 0;">電話：<a href="tel:08034662740">080-3466-2740</a></p>
+            <p style="margin:18px 0 0;"><a class="btn btn-primary" href="https://forms.gle/S2cff9Vbhy4owRFr7" target="_blank" rel="noopener">Googleフォーム（匿名可）で連絡する</a></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span class="f-brand">シュウの放すラジオ</span>
+        <span class="f-mail">お問い合わせ：<a href="mailto:sakashushu@gmail.com">sakashushu@gmail.com</a></span>
+        <span class="f-mail">電話：<a href="tel:08034662740">080-3466-2740</a></span>
+        <div class="sns-list footer-sns">
+          <a class="sns-link" href="https://twitter.com/sakashushu" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2.1h3.7l-8.1 9.3L24 23.9h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 2.1h7.7l5.3 7 5.9-7zm-1.3 19.5h2L6.6 4.2H4.4l13.2 17.4z"/></svg>
+            X
+          </a>
+          <a class="sns-link" href="https://www.instagram.com/sakashushu/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+            Instagram
+          </a>
+          <a class="sns-link" href="https://www.facebook.com/sakashushu" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 23v-8.2h2.8l.4-3.2h-3.2V9.5c0-.9.3-1.6 1.6-1.6h1.7V5.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V23h3.4z"/></svg>
+            Facebook
+          </a>
+          <a class="sns-link" href="https://www.youtube.com/channel/UCk_JtqB21HN7gmQ2s1YlPfw" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2s-.2-1.6-.9-2.2c-.9-.9-1.9-.9-2.3-1C16.6 3.8 12 3.8 12 3.8s-4.6 0-7.8.2c-.4.1-1.4.1-2.3 1-.7.6-.9 2.2-.9 2.2S.8 9 .8 10.9v1.7c0 1.9.2 3.7.2 3.7s.2 1.6.9 2.2c.9.9 2 .9 2.5 1 1.8.2 7.6.2 7.6.2s4.6 0 7.8-.3c.4-.1 1.4-.1 2.3-1 .7-.6.9-2.2.9-2.2s.2-1.9.2-3.7v-1.7c0-1.9-.2-3.7-.2-3.7zM9.8 15.1V8.4l6.2 3.4-6.2 3.3z"/></svg>
+            YouTube
+          </a>
+          <a class="sns-link" href="https://mixi.social/@sakashushu" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 12.6c2.4 0 4.5 1.9 4.5 4.3V19h-9v-2.1c0-2.4 2-4.3 4.5-4.3zM16.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7.8 12.7c.3 0 .7 0 1 .1C7.3 13.5 6 15.1 6 17v2H3v-2c0-2.4 2.1-4.3 4.8-4.3zM8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>
+            mixi2
+          </a>
+          <a class="sns-link" href="https://bsky.app/profile/sakashushu.bsky.social" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 10.6c-1-2-3.6-5.4-6.1-7.1C3.6 1.9 2.4 2.2 1.9 2.5 1.2 2.9 1 4 1 5.7c0 .9.4 4 .8 5.3-.1.5-.1 1.1.1 1.6.5 1.7 2.3 2.3 3.9 2.1-.5.6-1.1 1.1-1.9 1.5-1.2.6-2.6.5-3.8-.1.6 1 1.6 1.7 2.7 2 1.2.2 2.5-.1 3.5-.9.4-.3.8-.7 1.2-1.1.4.4.8.8 1.2 1.1 1 .8 2.3 1.1 3.5.9 1.1-.3 2.1-1 2.7-2-1.2.6-2.6.7-3.8.1-.8-.4-1.4-.9-1.9-1.5 1.6.2 3.4-.4 3.9-2.1.2-.5.2-1.1.1-1.6.4-1.3.8-4.4.8-5.3 0-1.7-.2-2.8-.9-3.2-.5-.3-1.7-.6-4 .9-2.5 1.7-5.1 5.1-6.1 7.1z"/></svg>
+            Bluesky
+          </a>
+        </div>
+        <p class="f-copy">© 2026 シュウの放すラジオ（坂元 修一）</p>
+      </div>
+    </footer>
+
+    <script>
+      // ---------- ページ切り替え ----------
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+      var pages = {
+        home: document.getElementById('page-home'),
+        inputters: document.getElementById('page-inputters'),
+        input: document.getElementById('page-input')
+      };
+      // ---------- LISTENプレーヤー（ページを離れたら確実に止める） ----------
+      var player = document.getElementById('listen-player');
+      var playerSrc = player ? player.getAttribute('data-src') : '';
+      function loadPlayer() {
+        if (player && playerSrc && !player.getAttribute('src')) {
+          player.setAttribute('src', playerSrc);
+        }
+      }
+      function unloadPlayer() {
+        // srcを外してiframeをアンロードし、再生を止める
+        if (player) player.removeAttribute('src');
+      }
+
+      function showPage(name, pushHash) {
+        if (!pages[name]) name = 'home';
+        if (name === 'home') { loadPlayer(); } else { unloadPlayer(); }
+        tabs.forEach(function (t) {
+          t.setAttribute('aria-selected', t.getAttribute('data-page') === name ? 'true' : 'false');
+        });
+        Object.keys(pages).forEach(function (k) {
+          pages[k].classList.toggle('active', k === name);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (pushHash) {
+          try { history.replaceState(null, '', '#' + name); } catch (e) {}
+        }
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener('click', function () { showPage(t.getAttribute('data-page'), true); });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (el) {
+        el.addEventListener('click', function (e) { e.preventDefault(); showPage(el.getAttribute('data-goto'), true); });
+      });
+      // ---------- 「直接ご連絡ください」→ 同じページ最下部の連絡先へスクロール ----------
+      Array.prototype.forEach.call(document.querySelectorAll('[data-contact-scroll]'), function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          var target = document.getElementById('contact-area');
+          if (!target) return;
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        });
+      });
+      var initial = (location.hash || '').replace('#', '');
+      if (initial && pages[initial]) { showPage(initial, false); } else { loadPlayer(); }
+
+      // ---------- Mac代金補填シート：手動で円グラフ表示と切り替える ----------
+      var macSheetView = document.getElementById('mac-sheet-view');
+      var macFallback = document.getElementById('mac-fallback');
+      var macToPie = document.getElementById('mac-to-pie');
+      var macToSheet = document.getElementById('mac-to-sheet');
+      if (macSheetView && macFallback && macToPie && macToSheet) {
+        macToPie.addEventListener('click', function () {
+          macSheetView.hidden = true;
+          macFallback.hidden = false;
+        });
+        macToSheet.addEventListener('click', function () {
+          macFallback.hidden = true;
+          macSheetView.hidden = false;
+        });
+      }
+
+      // ---------- 開始日の行（○年○月現在　○年○ヶ月継続中）を開いた日に応じて自動計算 ----------
+      var startLine = document.getElementById('start-line');
+      if (startLine) {
+        var startDate = new Date(2020, 11, 31); // 番組開始日：2020年12月31日
+        var today = new Date();
+        var totalMonths = (today.getFullYear() - startDate.getFullYear()) * 12 + (today.getMonth() - startDate.getMonth());
+        // 開始日（31日）に達していない月はまだ数えない。31日が無い月は月末日に丸める
+        var anchor = new Date(startDate.getFullYear(), startDate.getMonth() + totalMonths, 1);
+        var lastDay = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
+        if (today.getDate() < Math.min(startDate.getDate(), lastDay)) totalMonths--;
+        var runYears = Math.floor(totalMonths / 12);
+        var runMonths = totalMonths % 12;
+        var elapsed = runMonths === 0 ? runYears + '年' : runYears + '年' + runMonths + 'ヶ月';
+        startLine.textContent = today.getFullYear() + '年' + (today.getMonth() + 1) + '月現在　' + elapsed + '継続中';
+      }
+
+      // ---------- インプッターさん（現行サイトの原文ママ・全94名／文章内リンクは [表示文字](URL) 記法） ----------
+      var inputters = [
+  { name: "フジさん", text: "", links: [{ label: "フジラジオ", url: "https://spoti.fi/3oyojYk" }, { label: "緑のダウンジャケット", url: "https://creators.spotify.com/pod/show/ugmtkhvhg5" }] },
+  { name: "たいきくん", text: "宣伝は「睡眠」でお願いします！これめっちゃおすすめです！ （ここ数週間Podcast収録とか夜の予定何にもないとすげぇ体調いいです", links: [{ label: "人間の知性について 〜ひとくくりにできない才能と広がる未来への可能性〜【COTEN RADIO 番外編 #74】", url: "https://youtu.be/ljE31jFPmr8" }, { label: "【10-1】インド独立の父・ガンディー ― 偉大なる聖者の行進 ― 【COTEN RADIO ガンディー編1】｜歴史を面白く学ぶコテンラジオ （COTEN RADIO）", url: "https://creators.spotify.com/pod/profile/coten/episodes/10-1----COTEN-RADIO-1-e6dpri" }] },
+  { name: "しょーまさん", text: "", links: [{ label: "シュウとショウの未知の理への道のり", url: "https://spoti.fi/3y5UvDV" }, { label: "違った視点のものがたり", url: "https://podcasters.spotify.com/pod/show/c6jqcsp7dg" }] },
+  { name: "Moちゃん", text: "盛り上げたいー。開催：2026年5月9日（土）・10日（日）場所：HOME/WORK VILLAGE住所：〒154-0001 東京都世田谷区池尻２丁目４−５PODCAST EXPO 2026 [https://podcastexpo.jp/](https://podcastexpo.jp/)PODCAST EXPO の GoogleMap：[https://maps.app.goo.gl/78tP5XUrYyXhbkQHA](https://maps.app.goo.gl/78tP5XUrYyXhbkQHA)エクスポでは、樋口さんはじめ多くの有名ポッドキャスターさんが登壇されますし、テツセカは２日間マーケットエリア（podcast weekend)のブース参加しますので、多くの皆様にお会いしてご挨拶できるのを楽しみにしております。", links: [{ label: "PODCAST EXPO（Podcast Weekend 2026／P7 Podcast Summit）", url: "https://twitter.com/tetsuseka/status/1767152329739129258" }] },
+  { name: "misoさん", text: "", links: [{ label: "無題なんです", url: "https://spoti.fi/33csHEg" }] },
+  { name: "朝霧さん", text: "", links: [{ label: "引力０的砲", url: "https://spoti.fi/3oBBzM2" }, { label: "慢性疲労症候群 筋痛性脳脊髄炎 ME/CFS 線維筋痛症の方へ｜トートのゆるがく", url: "https://open.spotify.com/episode/6Nm2Uv1Z0NrQBN8AHT9usD" }] },
+  { name: "のりだーくん", text: "", links: [{ label: "とかげ日記", url: "https://spoti.fi/3dz7GFL" }, { label: "#027 トートとみたらしの「いっしょによもうよ！」前編", url: "https://open.spotify.com/show/3AgssxU4LzPesUus0qInfI" }, { label: "028 トートとみたらしの「いっしょによもうよ！」後編", url: "https://open.spotify.com/show/2c7VP2V1CAkYtrTFKZygej" }, { label: "086 しょーまさん 筆｜いとしの文具　あなたの好きな文房具を教えてください", url: "https://podcasters.spotify.com/pod/show/bungbungbung/episodes/086-e2c4jbv" }, { label: "Home | Ottantotto", url: "https://ottantotto.jimdosite.com/" }, { label: "いとしの文具　あなたの好きな文房具を教えてください", url: "https://creators.spotify.com/pod/profile/bungbungbung/" }] },
+  { name: "バナナさん", text: "", links: [{ label: "永遠の罠", url: "https://creators.spotify.com/pod/profile/-31000/" }, { label: "season2#07 昭和は輝いていた、という罠（前編）｜永遠の罠", url: "https://open.spotify.com/episode/0J7Bk9cariC3h4vJsV893v" }] },
+  { name: "Takeruさん", text: "", links: [{ label: "OneTalkOneMinute（Spotify）", url: "https://spoti.fi/3GIpdI6" }, { label: "OneTalkOneMinute（Radiotalk）", url: "https://radiotalk.jp/program/75667" }] },
+  { name: "もぐたん", text: "ゴリさんから鹿のツノ貰った時の送料をゴリさんが負担してくれて払うって言ったらシュウさんにインプットしてって言われてたのが、実はハッキンカイロ送る動機になってます", links: [{ label: "涅槃ラジオでそんない理科の時間のよしやすさんとコラボした回『第30回粉塵爆発について』", url: "https://spoti.fi/3egvHBX" }, { label: "愛があるのがあたりまえ", url: "https://podcasters.spotify.com/pod/show/aiigaarunogaatarimae" }] },
+  { name: "つかのまさん", text: "[翼の壊れた日](https://youtu.be/1n0wDCSn0bI) の歌詞はポスト資本主義のテーマでもリンクする内容かも！\n\n私は、音声配信を社会に浸透させたいと思っています。あらゆる人々の声による発信が社会をより豊かにしていく。そんなビジョンを啓蒙していくことが自分にできる社会貢献だと思っています。所属してる企業のポッドキャストを配信しながら、その輪を広げていく活動を継続してきましたが、「つかのま」個人としてもその理念に基づいた番組を始めようと思っています。ただ、コンセプトやらいろんなことで躊躇い、迷い、本当に自分がやりたいこと、できることを見つめ続ける日々がもう長いこと続いていて、スタートできずにいますが、近々なんとしても始めたいと思っています。その番組では、同じような理念のもと活動されている方をゲストに迎えて話を聞きたいと思っているので、シュウさんにも是非ゲストに出てもらいたいと思っています。その時は、どうかよろしくお願いします。", links: [] },
+  { name: "愛ちゃん", text: "[愛はフラクタル](https://spoti.fi/3eTbqCs)\nオンラインプチ僧院はちどり庵（[ハチドリCafe](https://www.facebook.com/groups/403479746767533)主催）", links: [] },
+  { name: "的龍山さん", text: "尺八奏者を広めたいです。 [尺八的日々](https://spoti.fi/3moWfoZ)", links: [] },
+  { name: "ハッシーノさん", text: "宣伝したいことはないこともないですが「ないです」と言いたいのでないです(笑)", links: [] },
+  { name: "あいりちゃん", text: "宣伝は無しで大丈夫ですー！", links: [] },
+  { name: "hiroroさん", text: "「[男はつらいよ](https://www.cinemaclassics.jp/tora-san/toradoshi/news/)」\n「[熾火（おきび）のように](https://podcasters.spotify.com/pod/show/hiroro.okibinoyouni)」\n「[いいとも‼️わたしたちの力](https://podcasters.spotify.com/pod/show/iitomo)」", links: [] },
+  { name: "ともみぃ", text: "宣伝したいことはないです", links: [] },
+  { name: "maeryoさん", text: "宣伝して頂きたいことができたらお願いします！", links: [] },
+  { name: "本多兄弟商会さん", text: "島原手延べそうめん・うどん・ラーメン等取扱い。楽天ショップとメルカリでも販売中！ [本多兄弟商会](http://hondakyoudai.com)", links: [] },
+  { name: "なかちゃん（元ステルスインプッターさん）", text: "特になし（今後できたら）", links: [] },
+  { name: "チッペさん", text: "猫さんがあちこちで生まれてます😭\nご関心をお持ちいただけますと幸いです😿\n[https://ameblo.jp/bump1130/](https://ameblo.jp/bump1130/)", links: [{ label: "シュウの生活ドキュメント撮影の貴哉さんへのギャラの為だけのインプット窓口", url: "https://sakashushu.wixsite.com/shuhou/%E3%82%A4%E3%83%B3%E3%83%97%E3%83%83%E3%83%88%E3%81%99%E3%82%8B" }] },
+  { name: "むらさきさん", text: "パートナー募集中\nPRしたいことは「[DOJO15分](https://open.spotify.com/show/782qNhMZdWBPN9qBenBcP2)」というPodcastですDOJO15分の第2シーズンが2024年1月3日から始まるよー！産婦人科を選ぶときの参考に、クリハラジオを聞いて下さい", links: [{ label: "今命が迸るこの場所で、お前を殺すと思った時…｜クリハラジオ", url: "https://podcasters.spotify.com/pod/show/takashi-kurihara/episodes/ep-e2qjemf" }] },
+  { name: "禮子さん", text: "", links: [{ label: "シュウの放すラジオ", url: "https://spoti.fi/3nynqyj" }] },
+  { name: "しよすさん", text: "ドラマ化もされた下町ロケットという作品のモデルになった植松努さんのスピーチを宣伝したいです。 夢を持つことについて勇気をもらえるスピーチだと思います。「[Hope invites | Tsutomu Uematsu | TEDxSapporo](https://youtu.be/gBumdOWWMhY)」", links: [] },
+  { name: "zushiくん", text: "1人で実験的な意味も兼ねて雑多に喋っている「[ヅシラジオ](https://spoti.fi/3Q5yeA4)」と、会社の友達と2人で始めた、本や映画をテーマに喋っていく（予定）の「[社会人の馴れ合いラジオ](https://spoti.fi/3QiAOCg)」", links: [] },
+  { name: "ナズグルさん", text: "", links: [{ label: "しゅらシュシュシュ", url: "https://podcasters.spotify.com/pod/show/shurashushushu" }] },
+  { name: "いらんくうさん", text: "宣伝については、特にありませんので、ラジオネーム「いらんくう」だけ紹介いただければ嬉しいです（ギチの完全人間ランドでも数回このラジオネームでスポンサーしました）", links: [] },
+  { name: "ちょろりさん", text: "", links: [{ label: "#11｜Guest：シュウさん(前編)｜振り返ればシュウがいる｜ポッドキャスト、夜明けまで。", url: "https://podcasters.spotify.com/pod/show/podcast-yoakemade/episodes/11Guest-e289jks" }, { label: "ホワイトリボンラン | ホワイトリボン公式サイト", url: "https://white-ribbon.org/white-ribbon-run/" }, { label: "思い出のランドセルギフトbyジョイセフ • Instagram", url: "https://instagram.com/omoide.ransel/" }, { label: "セイとセイショクとジェンダーのSRHRラジオ", url: "https://podcasters.spotify.com/pod/show/mimosa78" }, { label: "【特別番外編】Teacher Teacher Advent Calendar 2025｜セイとセイショクとジェンダーのSRHRラジオ", url: "https://open.spotify.com/episode/4F4lzxgsL5Wjgbri281zBK" }] },
+  { name: "緑の中を走り抜けていく真っ赤な山田たろ助さん", text: "宣伝したいこと、特にないんですけど、友達を募集してます(´・ω・｀)w", links: [] },
+  { name: "クリハラさん", text: "We wish you a merry christmas and happy new year.シュウ放を聞いてる皆さんにも良い年末年始となりますように", links: [{ label: "DOJO15分", url: "https://open.spotify.com/show/782qNhMZdWBPN9qBenBcP2" }, { label: "DOJO15分'(Dash)", url: "https://listen.style/p/dojo15min" }] },
+  { name: "あいこさん", text: "最近[LINEの絵文字](https://store.line.me/emojishop/product/6354e24e3d338a1accdb9273/ja?lang=ja&utm_source=gnsh_sticonDetail)作ったのですが、これからも作っていくので[リットリンク](https://lit.link/aiko21manimani)に貼ってこうと思ってまして、[Twitter](https://twitter.com/shippo123aiko)に[リンク](https://lit.link/aiko21manimani)あるのでそこから見れるよ\n\n石川のおやつセットを送ったのでそれにちなんで、近い人は金沢遊びに行ってみてね", links: [] },
+  { name: "陽生さん", text: "「伊藤製作所」という屋号でアプリ制作（ウェブ、スマホ）やってます [https://lmlab.net/](https://lmlab.net/)", links: [] },
+  { name: "本多勝一郎＆めぐみ　さん", text: "", links: [{ label: "小麦帝国", url: "https://spotify.link/udievNba3Db" }, { label: "カントリーマンラジオ", url: "https://podcasters.spotify.com/pod/show/the-diamonds" }, { label: "ザ・ダイアモンズのファンスタンプ", url: "https://store.line.me/stickershop/product/26647637/ja" }, { label: "お中元には本多兄弟商会の島原手延べそうめんシリーズを", url: "http://hondakyoudai.com/" }, { label: "本多兄弟商会様　SNS用動画", url: "https://www.youtube.com/watch?v=jD9Gbaf9bjQ" }] },
+  { name: "なんじー。さん", text: "ひとり語りのPodcast 「[なんじーのmonocast](https://open.spotify.com/show/2m8txWGukQNiFX8TvBOWvZ)」をやってるなんじー。です。", links: [] },
+  { name: "あきさん", text: "「[Big Picture2039](https://www.facebook.com/groups/bp2039)」という世界一大きい地図を描くプロジェクトに参加しているのですが、そのプロジェクトに命をかけた福ちゃんを宣伝したいです！", links: [] },
+  { name: "モンドさん", text: "「あなたのいばしょ」という不安を抱える人のための相談活動をご存じでしょうか。私は相談員としてボランティアで活動に参加しています。ここでは、24時間365日、無料で相談を受け付けています。現在、たくさんのご相談を受けているのですが、全員にお応えすることができない状況が続いています。安定稼働のため、クラウドファンディングを始めました。活動にご賛同いただけましたら、ぜひご寄付お願いします。\n[https://readyfor.jp/projects/ibashochat](https://readyfor.jp/projects/ibashochat)今月も特に宣伝ありませんが、あえて言えば、ギチ完Tシャツでしょうか👍✨速攻売れていますね😆😆\n[https://tshirt2026.gichi.world/](https://tshirt2026.gichi.world/)", links: [{ label: "#021 オーケストラについて教えて！モンドさーん！モンドさんゲスト回｜オカンクラシック", url: "https://podcasters.spotify.com/pod/show/okan-classic/episodes/021-e2kcfea" }, { label: "シュウのギチ完音声CM制作過程を公開する会", url: "https://youtu.be/BiEGSEFNRtA" }, { label: "#114 シュウさんという存在｜にわか人間", url: "https://open.spotify.com/episode/1QItRMEJ7wnvdKI5SuQBax" }] },
+  { name: "こいどさん", text: "なし", links: [] },
+  { name: "モリリンさん", text: "", links: [{ label: "みきちゃんのTikTok", url: "https://www.tiktok.com/@userejlx0szp00" }, { label: "みきちゃんのInstagram", url: "https://www.instagram.com/mikioctave" }, { label: "みきちゃんのInstagram2", url: "https://www.instagram.com/p/DAKcZFZyMsV/" }, { label: "大衆酒場 タツトラミーinstagram", url: "https://www.instagram.com/tatsutorame?igsh=dzlrNmJsMnQ5aHQ5" }, { label: "タツトラミーさんテレビ出演動画", url: "https://youtu.be/Rb8MUdUeU0c?si=Bc2Cm5uaTrJ89lU4" }] },
+  { name: "ケージくん", text: "", links: [{ label: "make friends 実験ラジオ【Space Volcano!】", url: "https://open.spotify.com/show/5GAYQ21T6Nep29pX7flnTo" }, { label: "DMケージくんの『DアンDブー』", url: "https://podcasters.spotify.com/pod/show/sv67" }, { label: "青春番長初恋BURN", url: "https://podcasters.spotify.com/pod/show/sv39" }, { label: "#100 「Never Can Say Goodbye」シーズン1最終回｜make friends 実験Radio【Space Volcano!】", url: "https://open.spotify.com/episode/2OWePpNyRo7zCxcqiux5g9" }, { label: "DnDBoooセッション:Unedited", url: "https://listen.style/p/dndboo_session_unedited" }, { label: "ポキャスタリンク", url: "https://listen.style/p/pocastalink" }, { label: "Shu-Cage-Die（シューケージダーイ）", url: "https://listen.style/p/shucagedie" }] },
+  { name: "きいちゃん", text: "宣伝したいこと？ うーん。特にないですね。皆さん、私でも出来たからどんどんインプットしてくださーい", links: [] },
+  { name: "コウジオッタンさん", text: "", links: [{ label: "オッタントットの参考書", url: "https://anchor.fm/ottantotto" }, { label: "篠栗のビストロ Ottantotto（オッタントット）", url: "https://www.ottantotto.net/" }, { label: "オッタントットのカウンターラジオ", url: "https://podcasters.spotify.com/pod/show/kojiiida" }, { label: "オッタントットのネットショップ", url: "https://guriottan.thebase.in/" }] },
+  { name: "ちゅーでんもーしさん", text: "仙台駅近くに『[ドゥーマルの木](https://www.instagram.com/dumarnoki/)』っていうパン屋さんが在って、とても美味しいです", links: [] },
+  { name: "タカシさん", text: "もしよろしければ「タカシの何か」を宣伝していただけると嬉しいです。\nURL：[https://podcasters.spotify.com/pod/show/u305fu304bu305737](https://podcasters.spotify.com/pod/show/u305fu304bu305737)\nお便りフォーム：[https://docs.google.com/forms/d/e/1FAIpQLScGMTG-7FD2jvA5zV_BnejgwyVUU5P87Uedyo6m4MS6g8ao3g/viewform](https://docs.google.com/forms/d/e/1FAIpQLScGMTG-7FD2jvA5zV_BnejgwyVUU5P87Uedyo6m4MS6g8ao3g/viewform)\n\n「いばらき食品の干し納豆」\nこちらの生産者さんは僕の生まれ故郷のすぐ近所なので広めて行きたいなーとボンヤリ考えています。 いばらき食品 伝承造り干し納豆 920g [ih-L] [https://amzn.asia/d/0WupxI2](https://amzn.asia/d/0WupxI2)\n僕が東京に来て、周りにヒアリングして、初めてローカルフードだと知りました。", links: [{ label: "クローザーズのラジオ", url: "https://podcasters.spotify.com/pod/show/7qlgfoqvfgo" }, { label: "21世紀の食いしん坊", url: "https://podcasters.spotify.com/pod/show/21kuishinbo" }, { label: "あのラボの脳みそビッグバン!", url: "https://www.youtube.com/@annobigbang" }, { label: "もてぎストリートシュートアウト", url: "https://sso-jp.com" }] },
+  { name: "ジョンさん", text: "[ジョンの平凡ラジオ](https://open.spotify.com/show/421pVfR4u0NuhMWymiaxFb)\nギチ完オフ会やツイッターでジョンを見かけたら是非お友達になってあげてください", links: [{ label: "クローザーズ2周年アドベントカレンダー", url: "https://open.spotify.com/playlist/3YrPGOYqpJ500PABvFny5u" }, { label: "自然菜園　風土（フーゴくんのインスタ）", url: "https://www.instagram.com/saien.food" }] },
+  { name: "山村達也さん", text: "[非エンジニアの素人AI活用](https://listen.style/p/shirouto-ai)のゲスト募集", links: [{ label: "YAMATARO FARMの福利厚生", url: "https://podcasters.spotify.com/pod/show/u5c71u6751u9054u4e5" }, { label: "クローザーズのラジオ", url: "https://podcasters.spotify.com/pod/show/7qlgfoqvfgo" }, { label: "やまむらじお(旧)", url: "https://open.spotify.com/playlist/6GCH6YY8ZiXx2G1fJxMx5n" }, { label: "やまむらじお", url: "https://listen.style/p/yamamuradio" }, { label: "考える朴念仁と分析する理屈屋", url: "https://creators.spotify.com/pod/show/scio2i1hlmg" }, { label: "podcastスターターセット | ギチの完全人間ランド｜公式ネットショップ", url: "https://store.gichi.world/items/98075899" }, { label: "YAMATARO FARMの美味しい定期便", url: "https://yamatarofc.stores.jp/items/683e6092db4bc1115b609454" }, { label: "覚えてない-1グランプリ", url: "https://oboetenai-1.zzqune.com/" }, { label: "覚えてない-1グランプリ Xアカウント", url: "https://x.com/obo1grandprix" }] },
+  { name: "南Yokさん", text: "「[クローザーズのラジオ](https://podcasters.spotify.com/pod/show/7qlgfoqvfgo)」の新しいオープニングのジングルを宣伝させてもらいたいと思います！第9回、10回のオープニングには、鳥取生まれギターポップ育ちケージくんが作ったポップなジングルが流れています。これはMC山村さんからジングル制作を発注されたケージくんが、タイトルコールの部分をミナミョッコへ依頼してくださり、その声と曲をミックスして作ってくれた史上最高の作品です！！✨と、ミナミョッコは思っております。笑 （でも、みおちゃんのタイトルコールが現れて、すぐに史上2番目へ格下げされました）それはともかく、人気番組で自分の声がタイトルコールとして流れたことが嬉しくて、はじめて宣伝させてもらいたくなりました。よろしくお願いします！笑", links: [{ label: "たぶん、そんな気がする", url: "https://creators.spotify.com/pod/profile/minamitokigi/" }] },
+  { name: "Taiseiさん", text: "", links: [{ label: "ﾃﾞﾝｹﾞｷﾋ⚡ｸﾞﾁｼﾞｭｸ", url: "https://podcasters.spotify.com/pod/show/dhiguchijuku" }, { label: "H26 2024年2月号 ぱおん2024/12名の新入塾生/0223東京オフ会｜ﾃﾞﾝｹﾞｷ⚡ﾋｸﾞﾁｼﾞｭｸ", url: "https://podcasters.spotify.com/pod/show/dhiguchijuku/episodes/H26-20242-2024120223-e2gjki4" }, { label: "軽量級ゲーマーラジオ", url: "https://podcasters.spotify.com/pod/show/lightgamerradio" }, { label: "聴こう!! ものづくり系ポッドキャストの日 共通テーマ『今年のものづくり』 | しぶちょー技術研究所", url: "https://sibucho-laboratory.com/https-sibucho-laboratory-com-podcast-monozukuriday2/#google_vignette" }] },
+  { name: "斑の活火山さん", text: "Youtubeチャンネル「[斑の活火山](https://www.youtube.com/@mkz2004)」", links: [] },
+  { name: "みおパパさん", text: "11月から始めた娘とのPodcastが皆様のおかげで毎週ちゃんと更新続けられてますのでそのお礼をこの場をお借りしてお伝えしたいです。皆様ありがとうございます！暑い時期になってきたんで[本多さんとこのソーメン](http://hondakyoudai.com/)食べましょう", links: [{ label: "みおとパパのおしゃべりラジオ", url: "https://podcasters.spotify.com/pod/show/miopapa" }, { label: "それではしばらくご歓談ください", url: "https://podcasters.spotify.com/pod/show/shiba-sore" }, { label: "「私たちは人間になろうとしている」", url: "https://podcasters.spotify.com/pod/show/nincome2023" }, { label: "月例あけっぱな通信", url: "https://podcasters.spotify.com/pod/show/akeshin" }, { label: "いざさんがインプット窓口を設けたXポスト", url: "https://x.com/Satoru_Ikawa02/status/1845048592056320121" }, { label: "ギチの完全人間ランド東京オフ会幹事会ラジオ（#おふかん）", url: "https://open.spotify.com/show/5OmJ9jkhvL8baNskCrnUxs" }, { label: "福岡県糟屋郡篠栗町、JR篠栗駅前にあるビストロです。オリジナルのクラフトビール「YURUM」を販売しています。", url: "https://guriottan.thebase.in/?fbclid=PAZXh0bgNhZW0CMTEAAacVO06RzhW_a690aivLmUoMCMy6QTYMiTMdiDJa5f42-IQjIFNfpufT5RUvjQ_aem_x_4AI" }] },
+  { name: "りゅうちゃん", text: "", links: [{ label: "りゅうちゃんの独り言", url: "https://spotify.link/phwzvz255Db" }, { label: "［番外編#8-1 シュウさん］アウトプットが先の世界へ", url: "https://creators.spotify.com/pod/profile/ryuchannohitorigoto/episodes/8-1-e3213d1" }] },
+  { name: "なかしまんさん", text: "特に無し", links: [] },
+  { name: "俺、洗いもんさん", text: "食器洗いを趣味にしている「俺、洗いもん」は、いろんな人の食器洗いの方法を学んで、腕を磨きたかっています", links: [{ label: "俺の洗いもん日和", url: "https://podcasters.spotify.com/pod/show/9pqrdrq5vog" }, { label: "食器洗いをハックする！毎日の食卓が楽しくなる「食器洗い」の秘訣とは？", url: "https://20240819gichiland.peatix.com/" }, { label: "俺、洗いもんへの質問・ご意見フォーム", url: "https://docs.google.com/forms/d/e/1FAIpQLSdw-b1627CwFRjds8y0besQr-7gH9t7Mf5awpD6XWS1koShAg/viewform" }] },
+  { name: "zou san", text: "宣伝したいものは、ことら送金だけど、樋口さんが喋ってた番組調べるのがめんどいです🤣2026/11/3に地元でチガヤのカゴ編みというワークショップをします\n[https://www.instagram.com/p/DeHRUrMyNqN](https://www.instagram.com/p/DeHRUrMyNqN)\nふくおか森林インストラクター会が主催、我が家の休耕畑にあるチガヤが材料になります。\nチガヤはどこにでも生えてるイネ科の草ですが、それでカゴが編めるって面白いなと思います", links: [] },
+  { name: "シンイチさん", text: "宣伝したいことは、いざさんが撮影されたYouTube動画「シュウさんの一日」（シュウの生活ドキュメント予告編）なのですが、 それを紹介していた、ギチの完全人間ランド#146（2024年5月月初めスポンサー回）をお願いします。 [https://open.spotify.com/episode/1qbWzMhqz6wPS0kZmMFR7D?t=7506](https://open.spotify.com/episode/1qbWzMhqz6wPS0kZmMFR7D?t=7506)\nいざさんスポンサー紹介は1時間5分ごろからで、概要欄にある【スポンサーの皆様】のURLに飛び、そこの2024年5月を選ぶと、5月スポンサー回で紹介されたスポンサーさんが一覧で出てきます。 その中から、「いざさん／シュウの生活ドキュメント撮影の貴哉さんへのギャラの為だけのインプット窓口」を選択すると、いざさんが撮影されたYouTube動画「シュウさんの一日」が見られます。\n\n[Leave a Voice　明日へのでんぱ](https://listen.style/p/kshinichi3)", links: [] },
+  { name: "おおさわさん", text: "うちのヘルパー事業所で職員募集してるの宣伝してもらって良いですか？登別市のホームページに介護の魅力発信のページが出来て、僕も含めたうちの職員の言葉とかものってるので参考にしてもらえれば幸いです。 [https://www.city.noboribetsu.lg.jp/article/2024060300052/](https://www.city.noboribetsu.lg.jp/article/2024060300052/)上のホームページの訪問介護事業所はる、がうちらの事業所ですー僕のnote記事の紹介をお願いします。異常気象という言い方に違和感あった記事で、もうすでに気候変動が起こっていて、それはもう人類が産業革命からずっと自分たちだけよければいいと何も考えずに温室効果ガスを出し続けてきた結果で、これから先の人類が住みにくくなるのは確実なことについていろいろ調べて書いた記事で、Moさんが引用してくれたりしてくれてます。シュウさんのアウトプットが先、というの、こういう現象をこれ以上深刻にしたくないという行動実践だと思っていて、自分に出来ない事だけど、シュウさんにインプットする事でそういう環境に対する活動に寄与できてる気がしています😊異常気象という言葉の違和感。\n\n[ぬるいはなし on stand.fm](https://stand.fm/channels/64cb71a3d4e2cbde2641ecfa)", links: [{ label: "ぬるいはなし", url: "https://podcasters.spotify.com/pod/show/oosawa" }, { label: "ぬるいはなし on stand.fm（Spotify）", url: "https://open.spotify.com/show/3hMTpruL9cqwHs56vxuSEi" }, { label: "ギチの完全人間ランド東京オフ会幹事会ラジオ（#おふかん）", url: "https://open.spotify.com/show/5OmJ9jkhvL8baNskCrnUxs" }, { label: "ギチ完東京オフ会幹事会｜note", url: "https://note.com/kanjikai_2025" }] },
+  { name: "まりりんさん", text: "", links: [{ label: "【ゲスト】シュウさん来てくれました！前編", url: "https://podcasters.spotify.com/pod/show/houjitea/episodes/ep-e2ici9k" }, { label: "【ゲスト】シュウさん来てくれました！中編", url: "https://podcasters.spotify.com/pod/show/houjitea/episodes/ep-e2isacr" }, { label: "【ゲスト】シュウさん来てくれました！後編", url: "https://podcasters.spotify.com/pod/show/houjitea/episodes/ep-e2j4aoa" }, { label: "155試合目 北米大陸の話(2回目)｛DOJO15分'(Dash)", url: "https://listen.style/p/dojo15min/yur1h2v3" }, { label: "往復書簡", url: "https://listen.style/p/ofukusyokan" }] },
+  { name: "sottoさん", text: "", links: [{ label: "和尚は逃げても寺は逃げない", url: "https://podcasters.spotify.com/pod/show/sotto" }, { label: "おおさわさんのnote『おおさわ』", url: "https://note.com/toarukanrisha" }, { label: "『和尚は逃げても寺は逃げない』スタンプ①", url: "https://store.line.me/stickershop/product/33200459/ja" }, { label: "#093 一期一会 〜 人を探しています 〜｜和尚は逃げても寺は逃げない", url: "https://open.spotify.com/episode/5RykpkwltzhTEk9SP31FMa" }] },
+  { name: "じょるのさん", text: "", links: [{ label: "絶望の窓際族", url: "https://creators.spotify.com/pod/show/giornopassione" }] },
+  { name: "ばどさん", text: "兵庫県で整体師として活動してますので、その宣伝してもらおうかな", links: [{ label: "からだからだ ~きかないひとにもきくはなし~", url: "https://podcasters.spotify.com/pod/show/at0192umh2g" }, { label: "覚えてない-1グランプリ", url: "https://oboetenai-1.zzqune.com/" }] },
+  { name: "グッドフィールドりょうさん", text: "宣伝したいことは6/22に子ども向けに食育として料理教室を鮨職人の大将と一緒に開くんですが、その宣伝してもらえると嬉しいです！ちと、詳細の紹介ページがまだ完成していなくて、note記事を先にアップできそうなので、そちら完成したらまたお知らせします。概要はこちらのポスト見ていただければと思います！[https://x.com/goodfield_lab/status/1781490769083478194](https://x.com/goodfield_lab/status/1781490769083478194)", links: [{ label: "子どもたちへ一流のプロから学ぶ機会を無料で提供したい！ - CAMPFIRE (キャンプファイヤー)", url: "https://camp-fire.jp/projects/view/758768" }, { label: "串かつ おうじ ジャンジャン横丁店 - 動物園前/居酒屋 | 食べログ", url: "https://tabelog.com/osaka/A2701/A270206/27116802/" }] },
+  { name: "しんきりさん", text: "YouTube、インスタ、noteをやっていますが、鳴かず飛ばずです🤤そろそろ本気出します💪", links: [{ label: "ぺちさんのYoutube", url: "https://www.youtube.com/@akaihana77" }, { label: "ぺちさんのインスタ", url: "https://www.instagram.com/masakuritoc" }, { label: "ぺちさんのnote", url: "https://note.com/newstage1214/" }, { label: "夫を道連れに死のうと思ったあの日から: 東大・国立医学部・難病・介護　あらゆる壁を乗り越えた母の実話 がむしゃら母の実話シリーズ (コセイカレアス出版) 電子書籍: しんきり＊新堂きりこ: Kindleストア", url: "https://amzn.asia/d/5DlPem2" }] },
+  { name: "なつきさん", text: "動画のストレージパンパンすぎるということでYouTubeにあげたら見返すし家族の思い出になるし一石二鳥じゃん！ということでYouTubeしてるので…それを…\n[2023 最新の宮古島🏝️｜宮古島の今｜子連れ宮古島アクティビティ｜カフェ•人気の居酒屋巡り❤️](https://youtu.be/ICKm_NK4jDQ?si=yeBWHg6kGTP1RFNX)トミオカファームという アパレルを展開している会社です。繊維と恐竜の街、福井県の工芸と 恐竜をアートにしてプロダクトや アパレルに落とし込んでいる製品の モデルをさせてもらいました。恐竜アート以外にも残反や古着ハギレを 利用したアップサイクルなアパレルを 展開していて素敵なブランドです。キッズの展開もあります☺️ 恐竜好きな方もおしゃれ好きな方も ぜひぜひご覧くださーい🦖", links: [{ label: "なつきさんがモデルをされたトミオカファームさんの動画", url: "https://instagram.com/reel/DAn2uwLpMer/" }] },
+  { name: "ヴィスタライトさん", text: "宣伝は特にありません", links: [] },
+  { name: "kigi.さん", text: "アクセサリー作りのInstagramアカウントかなー💎是非よろしくお願いいたします🙇‍♀️", links: [{ label: "https://www.instagram.com/kigi._", url: "https://www.instagram.com/kigi._" }, { label: "『毒花図鑑』ZINEご注文フォーム", url: "https://docs.google.com/forms/d/e/1FAIpQLSeYupND-j6NkvjSa1jOoSgDMw2TNc0LFgfMtP_iA0uy8A7t2A/viewform" }] },
+  { name: "ばあみんさん", text: "シュウさんの取り組みを心から応援しつつ、私は私にできる形でサステイナブルな世の中を目指して小さなところから取り組んでいく所存です！\n\n[ダ・カーポ・マセマティカ](https://creators.spotify.com/pod/profile/ish5opi6stg/)", links: [] },
+  { name: "米つぶさん", text: "2026年8/29（土）に、横浜市内（最寄り駅：日吉）で、恋愛・パートナーシップについて語り合う、女性限定の対話カフェを開催します\nご興味のある方は、米つぶのXアカウント（ [https://x.com/kometsubu35](https://x.com/kometsubu35) ）のリンクからnoteにアクセスして、詳細をご確認ください", links: [] },
+  { name: "すきさん", text: "宣伝したいことは、チャンネル登録者8名のYouTubeチャンネルです！", links: [{ label: "Code Chords コード コード", url: "https://youtube.com/@sukils_youtube" }] },
+  { name: "スルメさん", text: "今のところシュウ放でわたしが宣伝したいことはないです", links: [] },
+  { name: "ゆーみんさん", text: "", links: [{ label: "【A FREETER】2004年初春までの時点についてのメモ｜ゆーみん🎃", url: "https://note.com/yumin_afreeter/n/n573267227a87?sub_rt=share_b" }, { label: "【A FREETER】2004年晩夏までの時点についてのメモ｜ゆーみん🎃", url: "https://note.com/yumin_afreeter/n/n6c7da99eb493" }, { label: "クローザーズ公式ショップ", url: "https://suzuri.jp/closers" }, { label: "A FREETER と私｜ふくろうと私", url: "https://open.spotify.com/episode/2Mqjv387QhGcUFUwv1nfD0" }, { label: "【前編】シュウさんと私｜ふくろうと私", url: "https://open.spotify.com/episode/2DSEe7avhhA2NM2pXZ1VdF" }] },
+  { name: "おにやまさん", text: "宣伝したいことは、特にありません。", links: [] },
+  { name: "Maoさん", text: "宣伝してほしいことは今のところまだ無いのですが、私のやりたいことが形になったらしてほしいです〜(10年後くらい？笑)", links: [] },
+  { name: "しょうみょうさん", text: "宣伝したいことはまだ大丈夫です　本当はアスパラ…送りつけたい…", links: [] },
+  { name: "かぼちゃさん", text: "宣伝したい事は、特にありませんの必要なしでおねがいします。", links: [] },
+  { name: "orzさん", text: "宣伝したい事は、何も思いつかないので また会った時にでも考えておきます", links: [] },
+  { name: "小松大介さん", text: "", links: [{ label: "#63 あの人を勝手に占ってみよう！ギチ・青柳貴哉 １２年に一度の絶頂期！言うことなし！この夏にいろいろやっちゃって！｜チョロっとラジオ", url: "https://creators.spotify.com/pod/profile/19700304/episodes/63-e34lslp" }] },
+  { name: "もやりすさん", text: "", links: [{ label: "クリフトンストレングス公式サイト", url: "https://www.gallup.com/cliftonstrengths/ja/home.aspx" }, { label: "ポッドキャストふうふworks #24げんきでありたい（2）クリフトンストレングス", url: "https://open.spotify.com/episode/0tKxExiFtQ4pYgdz1Vv5SM" }] },
+  { name: "miraさん", text: "", links: [{ label: "にわか人間radio〜聴いてmiraんね〜", url: "https://stand.fm/channels/65cf9ff20a4a74f98fa47f93" }] },
+  { name: "マリーさん", text: "", links: [{ label: "受験メシ!: 子どもの「成績を上げる」簡単で確実な方法", url: "https://www.amazon.co.jp/%E5%8F%97%E9%A8%93%E3%83%A1%E3%82%B7-%E5%AD%90%E3%81%A9%E3%82%82%E3%81%AE%E3%80%8C%E6%88%90%E7%B8%BE%E3%82%92%E4%B8%8A%E3%81%92%E3%82%8B%E3%80%8D%E7%B0%A1%E5%8D%98%E3%81%A7%E7%A2%BA%E5%AE%9F%E3%81%AA%E6%96%B9%E6%B3%95-%E5%8D%98%E8%A1%8C%E6%9C%AC-%E3%83%9E%E3%83%AA%E3%83%BC%E7%A7%8B%E6%B2%A2/dp/4837940129/ref=asc_df_4837940129?mcid=96a42b9829653485b824195d0cdcfeaf&th=1&psc=1&tag=jpgo-22&linkCode=df0&hvadid=707465300352&hvpos=&hvnetw=g&hvrand=5768478397270541440&hvpone=&hvptwo=&hvqmt=&hvdev=m&hvdvcmdl=&hvlocint=&hvlocphy=9196206&hvtargid=pla-2354309694889&psc=1&hvocijid=5768478397270541440-4837940129-&hvexpln=0" }, { label: "受験メシ　三笠書房", url: "https://share.google/3MRJoSGKkQ6tCwHOp" }] },
+  { name: "ヒトリバンケットさん", text: "攻殻機動隊の新シリーズが始まったので、みんな見てください！", links: [{ label: "ヒトリバンケットの社会と繋がるラジオ", url: "https://stand.fm/channels/667224c6b3df431386e0561e" }, { label: "ヒトリバンケットのコトバロンダリング #コトロン", url: "https://stand.fm/channels/679299390f71bf7aab28f7be" }, { label: "【特別編】「僕のヒーローアカデミア」座談会 ゲスト：シュウさん、ゆーみんさん｜ヒトリバンケットのコトバロンダリング #コトロン", url: "https://stand.fm/episodes/6a1a188e1571f2ddfad3b372" }, { label: "#32 『僕たちは伝統とどう生きるか』小倉ヒラクさん回。(前編) #ぼく伝｜ヒトリバンケットの社会と繋がるラジオ   #ヒ社ラジ", url: "https://stand.fm/episodes/6a7b2f80264c2b5c444d7614" }] },
+  { name: "戸田さん", text: "", links: [{ label: "AI Shift Academy", url: "https://open.spotify.com/show/5xalUSHrlVQdtp6snX9nvb" }] },
+  { name: "keeen810（けぇ〜んハチイチマル）さん", text: "", links: [{ label: "keeen810（けぇ〜んハチイチマル）さんさんのインスタ", url: "https://www.instagram.com/keeen810/" }] },
+  { name: "店長さん", text: "", links: [{ label: "店長さんのXアカウント", url: "https://x.com/tencho_65" }, { label: "店長さんの山登りSNSアカウント", url: "http://yamap.com/users/2476561" }, { label: "ジオキャッシングについてのXポスト", url: "https://x.com/tencho_65/status/2029928280128880926" }, { label: "劇場アニメ『パリに咲くエトワール』公式サイト", url: "https://sh-anime.shochiku.co.jp/parieto-movie/" }, { label: "オカ純文学 心理百景", url: "https://creators.spotify.com/pod/profile/junko4/" }, { label: "ミクトテン", url: "https://pod.link/1892608461" }] },
+  { name: "しゅらさん", text: "混沌の世の中ですが、シュウさんの生き方、あり方を応援しています！", links: [] },
+  { name: "オカジュンさん", text: "", links: [{ label: "オカ純文学 心理百景", url: "https://creators.spotify.com/pod/profile/junko4/" }, { label: "[S2-056] D&D初心者会合宿を長野県塩尻市で開催します！｜make friends 実験Radio【Space Volcano!】", url: "https://open.spotify.com/episode/5qTA6CTRNww44B4Cy7ElLz" }] },
+  { name: "さとるさん", text: "", links: [{ label: "SATORU IKAWA Photography", url: "https://satoru-ikawa.studio.site/" }] },
+  { name: "トートちゃん", text: "んですけど、トートの代わりに本当にちょっとした調べ物をして、DiscordとかTwitterのdmとかで音声でもテキストでもいいから教えてくれるインプットしてくれる人を募集しています\nって宣伝お願いしたいです🙏\n本当にちょっとした調べ物なので、このお花の開花時期と水やりの仕方を調べて欲しいとか、この単語の意味をネットの辞書でどう書いてたか調べて欲しいとか、なんとか県の有名な郷土料理を農林水産省のHP調べてほしいとか、そんな感じです！2026/7/24 今 私 Kindle で本を出版してみたくてそれを手伝ってくれる方を募集しています なるべく AI を使って作ってみたいので AI のこと知ってる方とか調べてくださる方とか手伝ってくださる方がいればお声掛け お願いします", links: [{ label: "ギチ完でタカシにスポンサーでやってもらった", url: "https://open.spotify.com/episode/4IXgFhPLSQk0ym4R6zXqDv" }] },
+  { name: "なおみん", text: "なし", links: [] },
+  { name: "HBさん", text: "なし", links: [] },
+  { name: "バーティさん", text: "", links: [{ label: "愛すべき変な人々のための居場所を存続させたい！アソビカイギ８年目のアップデート！", url: "https://camp-fire.jp/projects/950945/view" }] },
+  { name: "トモキさん", text: "宣伝は特にないですがミンセカでお願いします！\n[ミンセカ‼︎みんなの世界史‼︎](https://creators.spotify.com/pod/profile/u30b6u30d3u30a8u30ebu306eu982du3092u9ed2u304fu5857u3063u305fu7537/)", links: [] },
+  { name: "さじさん", text: "マルサジの部屋の宣伝をよろしくお願いします🙇", links: [{ label: "マルサジの部屋", url: "https://creators.spotify.com/pod/profile/ibq1b28ujd/" }] },
+  { name: "イッシュウくん", text: "無し", links: [] },
+  { name: "田口優真さん", text: "宣伝したいことは[シュウ放](https://creators.spotify.com/pod/show/sakashushu)です\n生きづらい世の中を生き抜くラジオ！でどうでしょうか", links: [] },
+  { name: "くんさん", text: "無し", links: [] },
+];
+      var grid = document.getElementById('inputter-grid');
+      var arrowSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function renderInlineText(text) {
+        var html = '';
+        var re = /\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g;
+        var last = 0;
+        var m;
+        while ((m = re.exec(text)) !== null) {
+          html += escapeHtml(text.slice(last, m.index));
+          html += '<a href="' + escapeHtml(m[2]) + '" target="_blank" rel="noopener">' + escapeHtml(m[1]) + '</a>';
+          last = m.index + m[0].length;
+        }
+        html += escapeHtml(text.slice(last));
+        return html.replace(/\n/g, '<br />');
+      }
+      function renderInputters(list) {
+        grid.innerHTML = '';
+        list.forEach(function (person) {
+        var card = document.createElement('article');
+        card.className = 'inputter-card' + (person.text ? '' : ' no-text');
+        var h = document.createElement('h3');
+        h.textContent = person.name;
+        card.appendChild(h);
+        if (person.text) {
+          person.text.split(/\n\n+/).forEach(function (para) {
+            if (!para) return;
+            var p = document.createElement('p');
+            p.innerHTML = renderInlineText(para);
+            card.appendChild(p);
+          });
+        }
+        var linkWrap = document.createElement('div');
+        linkWrap.className = 'inputter-links';
+        person.links.forEach(function (link) {
+          var a = document.createElement('a');
+          a.className = 'chip-link';
+          a.href = link.url;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.innerHTML = arrowSvg;
+          a.appendChild(document.createTextNode(link.label));
+          linkWrap.appendChild(a);
+        });
+          card.appendChild(linkWrap);
+          grid.appendChild(card);
+        });
+      }
+      renderInputters(inputters);
+    </script>
+    <script>
+      // ===== インプッター紹介：スプレッドシート連動 =====
+      // シートを編集すると、サイトの表示も自動で変わります（反映まで数分かかることがあります）。
+      // シートが読み込めなかった時は、このファイルに埋め込んだ94名のデータをそのまま表示します。
+      var INPUTTERS_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRB3YLauc_vhjhxEyyf9uT7Hq9ojNn-80EViXzTaoAlKmtS8xaE90axjK18vo27KnsHzpMEDDf6OUkV/pub?gid=0&single=true&output=csv";
+      function parseSheetCsv(text) {
+        var rows = [];
+        var row = [];
+        var field = '';
+        var inQuotes = false;
+        var t = String(text).replace(/^\uFEFF/, '');
+        for (var i = 0; i < t.length; i++) {
+          var c = t[i];
+          if (inQuotes) {
+            if (c === '"') {
+              if (t[i + 1] === '"') { field += '"'; i++; } else { inQuotes = false; }
+            } else { field += c; }
+          } else if (c === '"') { inQuotes = true; }
+          else if (c === ',') { row.push(field); field = ''; }
+          else if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+          else if (c === '\r') { /* skip */ }
+          else { field += c; }
+        }
+        if (field !== '' || row.length) { row.push(field); rows.push(row); }
+        return rows;
+      }
+      function sheetRowsToInputters(rows) {
+        var list = [];
+        rows.forEach(function (cols, idx) {
+          if (idx === 0) return; // 見出し行
+          var name = (cols[1] || '').trim();
+          if (!name) return;
+          var text = (cols[2] || '').trim();
+          var links = [];
+          var cell = cols[4] || '';
+          cell.split(/[；;\n]+/).forEach(function (part) {
+            var p = part.trim();
+            if (!p) return;
+            var eq = p.indexOf('＝');
+            if (eq < 0) eq = p.indexOf('=');
+            if (eq < 0) return;
+            var label = p.slice(0, eq).trim();
+            var url = p.slice(eq + 1).trim();
+            if (label && /^https?:\/\//.test(url)) links.push({ label: label, url: url });
+          });
+          list.push({ name: name, text: text, links: links });
+        });
+        return list;
+      }
+      if (INPUTTERS_SHEET_CSV_URL && typeof renderInputters === 'function') {
+        fetch(INPUTTERS_SHEET_CSV_URL)
+          .then(function (res) { if (!res.ok) throw new Error('sheet fetch failed'); return res.text(); })
+          .then(function (csvText) {
+            var list = sheetRowsToInputters(parseSheetCsv(csvText));
+            if (list.length > 0) renderInputters(list);
+          })
+          .catch(function () { /* 読めなかったら埋め込みデータを表示したまま */ });
+      }
+    </script>
+  </body>
+</html>
