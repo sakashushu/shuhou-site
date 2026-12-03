@@ -1456,8 +1456,11 @@
           el.innerHTML = renderInlineText(val);
         });
       }
+      function sheetCsvUrl(base) {
+        return base + (base.indexOf('?') >= 0 ? '&' : '?') + 'cb=' + Date.now();
+      }
       if (INPUTTERS_SHEET_CSV_URL && typeof renderInputters === 'function') {
-        fetch(INPUTTERS_SHEET_CSV_URL)
+        fetch(sheetCsvUrl(INPUTTERS_SHEET_CSV_URL), { cache: 'no-store' })
           .then(function (res) { if (!res.ok) throw new Error('sheet fetch failed'); return res.text(); })
           .then(function (csvText) {
             var list = sheetRowsToInputters(parseSheetCsv(csvText));
@@ -1466,7 +1469,7 @@
           .catch(function () {});
       }
       if (SETTINGS_SHEET_CSV_URL) {
-        fetch(SETTINGS_SHEET_CSV_URL)
+        fetch(sheetCsvUrl(SETTINGS_SHEET_CSV_URL), { cache: 'no-store' })
           .then(function (res) { if (!res.ok) throw new Error('settings fetch failed'); return res.text(); })
           .then(function (csvText) { applySettings(parseSheetCsv(csvText)); })
           .catch(function () {});
