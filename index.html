@@ -1320,14 +1320,15 @@
         return rows;
       }
       function sheetRowsToInputters(rows) {
+        var off = (rows.length && (rows[0][0] || '').trim() === '番号') ? 1 : 0;
         var list = [];
         rows.forEach(function (cols, idx) {
           if (idx === 0) return;
-          var name = (cols[1] || '').trim();
+          var name = (cols[off] || '').trim();
           if (!name) return;
-          var text = (cols[2] || '').trim();
+          var text = (cols[off + 1] || '').trim();
           var links = [];
-          var cell = cols[4] || '';
+          var cell = cols[off + 3] || '';
           cell.split(/[；;\n]+/).forEach(function (part) {
             var p = part.trim();
             if (!p) return;
