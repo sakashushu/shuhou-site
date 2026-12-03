@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
+    <script>
+      (function () {
+        var h = (location.hash || '').replace('#', '');
+        if (h === 'input' || h === 'inputters' || h === 'home') document.documentElement.classList.add('init-' + h);
+        document.documentElement.classList.add('init-load');
+      })();
+    </script>
     <title>シュウの放すラジオ 公式サイト</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -175,6 +182,10 @@
       main { max-width: 1020px; margin: 0 auto; padding: 0 18px 40px; }
       .page { display: none; }
       .page.active { display: block; animation: fadein 0.35s ease; }
+      html.init-input #page-home, html.init-inputters #page-home { display: none; }
+      html.init-input #page-input { display: block; }
+      html.init-inputters #page-inputters { display: block; }
+      html.init-load .page.active { animation: none; }
       @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) {
         .page.active { animation: none; }
@@ -1090,6 +1101,9 @@
       });
       var initial = (location.hash || '').replace('#', '');
       if (initial && pages[initial]) { showPage(initial, false); } else { loadPlayer(); }
+      requestAnimationFrame(function () {
+        document.documentElement.classList.remove('init-load');
+      });
 
       // ---------- Mac代金補填シート：手動で円グラフ表示と切り替える ----------
       var macSheetView = document.getElementById('mac-sheet-view');
@@ -1352,7 +1366,7 @@
           .then(function (res) { if (!res.ok) throw new Error('sheet fetch failed'); return res.text(); })
           .then(function (csvText) {
             var list = sheetRowsToInputters(parseSheetCsv(csvText));
-            if (list.length > 0) renderInputters(list);
+            if (list.length > 0 && JSON.stringify(list) !== JSON.stringify(inputters)) renderInputters(list);
           })
           .catch(function () {});
       }
