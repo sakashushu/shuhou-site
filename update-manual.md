@@ -63,6 +63,7 @@
 
 - コードの保管：GitHub `sakashushu/shuhou-site`（シュウのアカウント）
 - 公開：Cloudflare Pages（シュウのアカウント）。GitHubにファイルが上がると自動で公開される。
+- アクセス解析：Cloudflare Web Analytics（無料）を有効化済み（2026-12-04）。Cloudflareの管理画面で shuhou-site を開き、「メトリクス」タブの「Web Analytics を表示する」から訪問者数などが見られる。
 - シート：「シュウ放インプッター紹介」（シュウのGoogleアカウント）。共有は「リンクを知っている全員が閲覧可」。
 - 旧サイト（Wix）は残してある。無理に消さなくてよい。
 
